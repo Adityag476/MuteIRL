@@ -1,0 +1,30 @@
+{
+  "FF": {
+    "target_speaker": "121 (F)",
+    "interf_speaker": "237 (F)",
+    "enroll": "121-121726-0000.flac (8.46s @ 16000 Hz)",
+    "target": "121-121726-0003.flac (6.75s @ 16000 Hz)",
+    "interf": "237-126133-0000.flac (13.29s @ 16000 Hz)"
+  },
+  "MM": {
+    "target_speaker": "61 (M)",
+    "interf_speaker": "260 (M)",
+    "enroll": "61-70968-0000.flac (4.91s @ 16000 Hz)",
+    "target": "61-70968-0010.flac (8.29s @ 16000 Hz)",
+    "interf": "260-123286-0002.flac (9.98s @ 16000 Hz)"
+  },
+  "FM": {
+    "target_speaker": "237 (F)",
+    "interf_speaker": "61 (M)",
+    "enroll": "237-126133-0000.flac (13.29s @ 16000 Hz)",
+    "target": "237-126133-0002.flac (8.92s @ 16000 Hz)",
+    "interf": "61-70970-0004.flac (10.52s @ 16000 Hz)"
+  },
+  "MF": {
+    "target_speaker": "260 (M)",
+    "interf_speaker": "121 (F)",
+    "enroll": "260-123286-0000.flac (7.04s @ 16000 Hz)",
+    "target": "260-123286-0002.flac (9.98s @ 16000 Hz)",
+    "interf": "121-123852-0000.flac (17.70s @ 16000 Hz)"
+  }
+}

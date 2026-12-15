@@ -1,0 +1,27 @@
+# Virtual environments & caches
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Large downloaded datasets, weights, and vendored repos
+feasibility/data/libri/
+feasibility/data/**/*.wav
+feasibility/data/**/*.flac
+feasibility/data/**/*.tar.gz
+feasibility/models/
+feasibility/vendor/
+
+# Large generated audio outputs & numpy tensors (keep JSON summaries & manifests)
+feasibility/results/
+feasibility/results_voxlock/**/*.wav
+feasibility/results_voxlock8/**/*.wav
+feasibility/golden/**/*.npy
+feasibility/golden/**/*.wav
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.tmp
+~$*.pptx

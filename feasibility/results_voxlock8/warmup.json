@@ -1,0 +1,74 @@
+[
+  {
+    "pair": "FF1",
+    "absent_cold": -8.413774596639174,
+    "turnsB_tail_cold": -2.321187486099795,
+    "mix_impr_cold": 7.491972714196891,
+    "absent_warm": 0.36069163454233083,
+    "turnsB_tail_warm": 0.13996359441600636,
+    "mix_impr_warm": 8.097910195123404
+  },
+  {
+    "pair": "FF2",
+    "absent_cold": -17.067027795199824,
+    "turnsB_tail_cold": -50.276625764209825,
+    "mix_impr_cold": 14.700561359524727,
+    "absent_warm": -17.37091299857191,
+    "turnsB_tail_warm": -52.362248583908695,
+    "mix_impr_warm": 14.5850580483675
+  },
+  {
+    "pair": "FM1",
+    "absent_cold": -27.00023477197853,
+    "turnsB_tail_cold": -49.55547588749478,
+    "mix_impr_cold": 15.308982733637094,
+    "absent_warm": -39.71856778785137,
+    "turnsB_tail_warm": -49.58652169121932,
+    "mix_impr_warm": 15.305415991693735
+  },
+  {
+    "pair": "FM2",
+    "absent_cold": -23.399165857673818,
+    "turnsB_tail_cold": -50.34411857773489,
+    "mix_impr_cold": 15.97039695829153,
+    "absent_warm": -19.48969159320303,
+    "turnsB_tail_warm": -50.191258438645754,
+    "mix_impr_warm": 15.431187592446804
+  },
+  {
+    "pair": "MF1",
+    "absent_cold": -24.795914003767706,
+    "turnsB_tail_cold": -45.66101180237887,
+    "mix_impr_cold": 8.69316366687417,
+    "absent_warm": -42.382429417514764,
+    "turnsB_tail_warm": -45.553283840867806,
+    "mix_impr_warm": 9.136291299015284
+  },
+  {
+    "pair": "MF2",
+    "absent_cold": -43.97627550469903,
+    "turnsB_tail_cold": -47.484015989215564,
+    "mix_impr_cold": 14.807982546277344,
+    "absent_warm": -48.272009798049766,
+    "turnsB_tail_warm": -47.34436290776454,
+    "mix_impr_warm": 14.617780786938965
+  },
+  {
+    "pair": "MM1",
+    "absent_cold": 0.6611935691436419,
+    "turnsB_tail_cold": 0.17694424101464684,
+    "mix_impr_cold": 7.699075661599636,
+    "absent_warm": -0.2554593595876104,
+    "turnsB_tail_warm": -0.805395417739577,
+    "mix_impr_warm": 7.698399983346462
+  },
+  {
+    "pair": "MM2",
+    "absent_cold": -25.469407058653488,
+    "turnsB_tail_cold": -47.01652298808685,
+    "mix_impr_cold": 11.092070057988167,
+    "absent_warm": -7.147716567325107,
+    "turnsB_tail_warm": -48.22239887319281,
+    "mix_impr_warm": 7.55147023499012
+  }
+]

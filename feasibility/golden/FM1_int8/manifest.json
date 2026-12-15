@@ -1,0 +1,763 @@
+{
+  "pair": "FM1 (target LibriSpeech 1580 F, interferer 1089 M), 0 dB",
+  "sample_rate": 16000,
+  "push_samples": 640,
+  "models": {
+    "enroll.onnx": "81f305c9b7a32f13d1401f53bb4c6301826a607c9e807e60912f36ef1b9fae29",
+    "chunk_int8.onnx": "c50ffdc8d723fd4f91cb08889f3d0143491f95967b705f35c444a0b4afe88172",
+    "chunk.onnx": "11093eda6001794ffa03cd018dc343b12848fc739a2f151e26530e0a66f9659a"
+  },
+  "sherpa_models": {
+    "voxlock_enroll.onnx": "850ed19ec52ff80421e4746b0028647f36ffba4997ab776b5180c49bd948f41e",
+    "voxlock_chunk_int8.onnx": "2d1716a0df324188ec43e134ec72ba22d8ae13a7f2ce3a976a81113db844a65a"
+  },
+  "onnxruntime": "1.32.0",
+  "voxlock": "1.3.1",
+  "threads": 1,
+  "gain": -0.5,
+  "host_dsp": "reflect-pad 256 at start; overlap-add 512-sample frames at hop 128; divide by summed squared Hann; drop first 256 output samples; multiply by -0.5 (voxlock/core.py:107-169)",
+  "tolerances_seen_on_this_laptop": {
+    "int8_rerun_max_abs_diff": 0.0,
+    "int8_vs_fp32_sisdr_db": 46.257240295410156,
+    "suggested_android_check": "SI-SDR(android_output, isolated.npy) >= 30 dB on the whole clip; enroll_n/k/v max abs diff <= 1e-3 (enroll is fp32)"
+  },
+  "files": {
+    "enroll_in.npy": {
+      "sha256": "7f3366cdca55a44816372ee3e7a9169d52221b635b351a486ae980f5f92f19a8",
+      "shape": [
+        1,
+        48000
+      ],
+      "dtype": "float32"
+    },
+    "enroll_n.npy": {
+      "sha256": "0e8c9f57aeaa8c291826ba68dca6586e0a473d85fb717d33c2466cd1de1404da",
+      "shape": [
+        257,
+        376
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_00_c.npy": {
+      "sha256": "eac7e29f5c80789730f10f4d87406dfe1fa3368eae2645f25decd3ffe3374a1f",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_00_c_out.npy": {
+      "sha256": "38ef7d47b3fb052cbab41ccb017ca052dac4196a700764fba6a77bc9b4e2e3fd",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_00_frames.npy": {
+      "sha256": "02d4c9dff33c32627074ca4d2d3e796302ab496995ea7a968909345f03276139",
+      "shape": [
+        1,
+        4,
+        512
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_00_h.npy": {
+      "sha256": "eac7e29f5c80789730f10f4d87406dfe1fa3368eae2645f25decd3ffe3374a1f",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_00_h_out.npy": {
+      "sha256": "5676107c1c513b7fc5e339a3ee0d47d9eb45b1d6fc8060b222bedc93f7a38663",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_00_wav.npy": {
+      "sha256": "d9b243ea6deaabf37432c460de7af672e28046fb0978b50550b2dc3b6a34ef25",
+      "shape": [
+        1,
+        896
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_01_c.npy": {
+      "sha256": "38ef7d47b3fb052cbab41ccb017ca052dac4196a700764fba6a77bc9b4e2e3fd",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_01_c_out.npy": {
+      "sha256": "056a8bd9f6c2459261438055c77c2661557ad13111569e2e8f148d66b5957503",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_01_frames.npy": {
+      "sha256": "c2a4ad57ab24883512f4a771300fd83ac71037f2ecc9be71523675b8e7c10ddf",
+      "shape": [
+        1,
+        5,
+        512
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_01_h.npy": {
+      "sha256": "5676107c1c513b7fc5e339a3ee0d47d9eb45b1d6fc8060b222bedc93f7a38663",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_01_h_out.npy": {
+      "sha256": "978ce1437055d8ed243198e580edfedaad9e2c618a004985837a4b96c3d80a11",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_01_wav.npy": {
+      "sha256": "dae5ba11a94fe715b14b542dda3deb1f9806e39c2720193f7ed0d92882bfbed1",
+      "shape": [
+        1,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_02_c.npy": {
+      "sha256": "056a8bd9f6c2459261438055c77c2661557ad13111569e2e8f148d66b5957503",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_02_c_out.npy": {
+      "sha256": "4e0e1f8f82a4e70d1db0225aa5d606fc47eb3c1a7c447f0fb1ef0ad021cb2ec3",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_02_frames.npy": {
+      "sha256": "64e218adcc93ced502f98e0875596b5246b5c20b6bbdf2e7bcfae9a9405069da",
+      "shape": [
+        1,
+        5,
+        512
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_02_h.npy": {
+      "sha256": "978ce1437055d8ed243198e580edfedaad9e2c618a004985837a4b96c3d80a11",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_02_h_out.npy": {
+      "sha256": "2b0d1641bee43a7411fb65433192b9875988a92043ce9e63575c2ffa1d2ad676",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_02_wav.npy": {
+      "sha256": "d2ea1883154d6e717231d87937ec5dc83dd35e83fa6a6750a6a86c3aa8ea45b2",
+      "shape": [
+        1,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_03_c.npy": {
+      "sha256": "4e0e1f8f82a4e70d1db0225aa5d606fc47eb3c1a7c447f0fb1ef0ad021cb2ec3",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_03_c_out.npy": {
+      "sha256": "8de006537faff62bb837e44dda81b63ccc751d6166b5396532c2d2a9deb54a99",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_03_frames.npy": {
+      "sha256": "7ab59bf8722d20a3d190f27ca65c678f6b36cfeb7d2c2d610aa69a0c68f1242b",
+      "shape": [
+        1,
+        5,
+        512
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_03_h.npy": {
+      "sha256": "2b0d1641bee43a7411fb65433192b9875988a92043ce9e63575c2ffa1d2ad676",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_03_h_out.npy": {
+      "sha256": "4fb56becb25bb8ccb73cf6077e5c2e8f0fea27f912069b7822006334025c7cc7",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_03_wav.npy": {
+      "sha256": "1af572d49bbbcb453fe2d0c26a05f79581a783c29a628ddff766aadbdff88fa4",
+      "shape": [
+        1,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_04_c.npy": {
+      "sha256": "8de006537faff62bb837e44dda81b63ccc751d6166b5396532c2d2a9deb54a99",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_04_c_out.npy": {
+      "sha256": "146b27871015b6ba1656bed4f25ca7707f5d85eecaa7d83bd79ff63c18a0624b",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_04_frames.npy": {
+      "sha256": "b67ae40252012f0141fc9d899b35988cffce0bb00a42886e2f99a10029cb8fdd",
+      "shape": [
+        1,
+        5,
+        512
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_04_h.npy": {
+      "sha256": "4fb56becb25bb8ccb73cf6077e5c2e8f0fea27f912069b7822006334025c7cc7",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_04_h_out.npy": {
+      "sha256": "dbff506da66746c10e8a3d09fda60d3a620fe8b855043548692f8d0dfb9c473d",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_04_wav.npy": {
+      "sha256": "fc6c666612af8d64670c69bbf8977a3731c66f60cbded072e2517993621d9783",
+      "shape": [
+        1,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_05_c.npy": {
+      "sha256": "146b27871015b6ba1656bed4f25ca7707f5d85eecaa7d83bd79ff63c18a0624b",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_05_c_out.npy": {
+      "sha256": "55bcf33f7989aad18cb26261aa484a28e3613d5ec7898cdfeb0042a576fd630c",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_05_frames.npy": {
+      "sha256": "3c969bbaa5877e5f66d5e58294fd03f7cf99c0df01adb0c3b3f2b370491bf7cd",
+      "shape": [
+        1,
+        5,
+        512
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_05_h.npy": {
+      "sha256": "dbff506da66746c10e8a3d09fda60d3a620fe8b855043548692f8d0dfb9c473d",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_05_h_out.npy": {
+      "sha256": "d934b00243b720be76d31b9ee530a7374c4aa7809a0c48a8d81b9563a5e6f79d",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_05_wav.npy": {
+      "sha256": "1bf82b3b67107d18bf942683d9ff634263d0b4820e89ffdc056214ed7fd5cca3",
+      "shape": [
+        1,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_06_c.npy": {
+      "sha256": "55bcf33f7989aad18cb26261aa484a28e3613d5ec7898cdfeb0042a576fd630c",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_06_c_out.npy": {
+      "sha256": "0ab2403afaca0cebfb44f29eda90d9c00cde9c378a0eedbf69983be01398f1e1",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_06_frames.npy": {
+      "sha256": "29f5e78f940815688049d1c922a320559bd2fa61886cc4dadd495bdfd4af76d1",
+      "shape": [
+        1,
+        5,
+        512
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_06_h.npy": {
+      "sha256": "d934b00243b720be76d31b9ee530a7374c4aa7809a0c48a8d81b9563a5e6f79d",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_06_h_out.npy": {
+      "sha256": "76a8d0d2cc62406ac98a468aa76304668de591658c5db4a0113b9cb9a764eb3d",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_06_wav.npy": {
+      "sha256": "89b2a11cc75c537ef7c65b62714db988b36841831792daa146ae972ed37e9591",
+      "shape": [
+        1,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_07_c.npy": {
+      "sha256": "0ab2403afaca0cebfb44f29eda90d9c00cde9c378a0eedbf69983be01398f1e1",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_07_c_out.npy": {
+      "sha256": "127d98066b97241528f0bb43e84c076e811c38675873b8a780bb8df3aef231c1",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_07_frames.npy": {
+      "sha256": "da23b7a148cdd31de9086f1564670e531b0fccf129fba20eb64df95ed433bd4b",
+      "shape": [
+        1,
+        5,
+        512
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_07_h.npy": {
+      "sha256": "76a8d0d2cc62406ac98a468aa76304668de591658c5db4a0113b9cb9a764eb3d",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_07_h_out.npy": {
+      "sha256": "c9b29a52f08f5b802f56af80d0bd4b86ff21f0d32fb4746bafaadcb72128705c",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_07_wav.npy": {
+      "sha256": "93bcff585eb5379983201d9a7377c39470c3debd7ff67a1121a2b80fa83220ea",
+      "shape": [
+        1,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_08_c.npy": {
+      "sha256": "127d98066b97241528f0bb43e84c076e811c38675873b8a780bb8df3aef231c1",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_08_c_out.npy": {
+      "sha256": "48717fb6feacd71d0351be66e48357ff10b5d32218e625a1f8539ff350e4de93",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_08_frames.npy": {
+      "sha256": "0a8d7be645ccc18021f87a5845df2b14a0ffb861c622c2a5b7f8242cd4d9a4c2",
+      "shape": [
+        1,
+        5,
+        512
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_08_h.npy": {
+      "sha256": "c9b29a52f08f5b802f56af80d0bd4b86ff21f0d32fb4746bafaadcb72128705c",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_08_h_out.npy": {
+      "sha256": "38f3f15449c532e4a5f7bbfc2d29c24c0a595bc403afe67542796ae3a4c22bfa",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_08_wav.npy": {
+      "sha256": "7a93097cc465407c52ae4c08ebfbe07f42dabf0d0132823b2fdc9e9b2394481d",
+      "shape": [
+        1,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_09_c.npy": {
+      "sha256": "48717fb6feacd71d0351be66e48357ff10b5d32218e625a1f8539ff350e4de93",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_09_c_out.npy": {
+      "sha256": "f424fb6a36835da11a19c3f918d45f4aee47d02946c5a2485e5a8f30773007d6",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_09_frames.npy": {
+      "sha256": "3949d9132ad9ed33a3178a7625c86ce61243e559951e984e407e0b3334ba5214",
+      "shape": [
+        1,
+        5,
+        512
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_09_h.npy": {
+      "sha256": "38f3f15449c532e4a5f7bbfc2d29c24c0a595bc403afe67542796ae3a4c22bfa",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_09_h_out.npy": {
+      "sha256": "5d7765b534522d7fb884969b4806b672b2e17bd662565f8fcf35da8ae520a23a",
+      "shape": [
+        6,
+        32,
+        256
+      ],
+      "dtype": "float32"
+    },
+    "graph/chunk_09_wav.npy": {
+      "sha256": "6da5383ef9a0cce51398dbe443a977dab1208050c6b499681d767f9ff0414fd6",
+      "shape": [
+        1,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "isolated.npy": {
+      "sha256": "a3785d6d3b8009e5762eb5e0e58b27137cce1242665b720c46beeb4778fda9b5",
+      "shape": [
+        143040
+      ],
+      "dtype": "float32"
+    },
+    "isolated_fp32.npy": {
+      "sha256": "fe427484612819732748c85007fef55296d1665bc3de1a70819ab05d16fdf43f",
+      "shape": [
+        143040
+      ],
+      "dtype": "float32"
+    },
+    "k.npy": {
+      "sha256": "5caacc2185ac00b3a0e615eb6c5604149cb1c3b902eec87ce30f1b63b0a04d11",
+      "shape": [
+        32,
+        2,
+        64,
+        298
+      ],
+      "dtype": "float32"
+    },
+    "mixture.npy": {
+      "sha256": "9ae9a7c1a8ea3371bfa200502e5fb57b1f0e99f61f518d85ddd8921316fc28bc",
+      "shape": [
+        143040
+      ],
+      "dtype": "float32"
+    },
+    "push/push_00_in.npy": {
+      "sha256": "ae2aa1171c3a7926b7c418354a37d8fd521694a3d22d440cca61e493440a6149",
+      "shape": [
+        640
+      ],
+      "dtype": "float32"
+    },
+    "push/push_00_out.npy": {
+      "sha256": "6867a03d18d917b0a72e5eff8933d40e31cec4f01c9c60d98ea4af73905afd1a",
+      "shape": [
+        256
+      ],
+      "dtype": "float32"
+    },
+    "push/push_01_in.npy": {
+      "sha256": "1915dbeb4bde640b6aa85ab4f524269b173fffab99a84ef13c0e581bf7417693",
+      "shape": [
+        640
+      ],
+      "dtype": "float32"
+    },
+    "push/push_01_out.npy": {
+      "sha256": "dc955e12f772f103befa694ab6baf95370863efe0891cecb84b9f4c1f9382d3c",
+      "shape": [
+        640
+      ],
+      "dtype": "float32"
+    },
+    "push/push_02_in.npy": {
+      "sha256": "df2c9d944dda9d6a2b412a8ecc60500275d1e0c2721a9033eb13e808015109c2",
+      "shape": [
+        640
+      ],
+      "dtype": "float32"
+    },
+    "push/push_02_out.npy": {
+      "sha256": "5b89b53521e4a039ed7601c9305bf4c9963890803fd4ed057b6d1283177b2bd7",
+      "shape": [
+        640
+      ],
+      "dtype": "float32"
+    },
+    "push/push_03_in.npy": {
+      "sha256": "da9767b00fe799245146a882e0f9b695a9b0c3d0d86f00963b3a617bd191b0b9",
+      "shape": [
+        640
+      ],
+      "dtype": "float32"
+    },
+    "push/push_03_out.npy": {
+      "sha256": "b1e90e56d1895e79590b655961d2171b7245e9d30d775205d9509c9cb24e58cd",
+      "shape": [
+        640
+      ],
+      "dtype": "float32"
+    },
+    "push/push_04_in.npy": {
+      "sha256": "08f4920acc8f007d6d7af9391906c6a95fc475ae1c0d3af1ae6cdd8bd6637322",
+      "shape": [
+        640
+      ],
+      "dtype": "float32"
+    },
+    "push/push_04_out.npy": {
+      "sha256": "02662ace94a87793770ec4b2a895b2a78b6d4a7ea729f9da276536c3d0f10a28",
+      "shape": [
+        640
+      ],
+      "dtype": "float32"
+    },
+    "push/push_05_in.npy": {
+      "sha256": "cbf009924f8f3a92b515879191a105acecdb3af37dd4638c8267500c93f4ebdd",
+      "shape": [
+        640
+      ],
+      "dtype": "float32"
+    },
+    "push/push_05_out.npy": {
+      "sha256": "dc88b2605f6bf896c4aa01dcde0889ca2d411ab56aef499a215614bcce06b353",
+      "shape": [
+        640
+      ],
+      "dtype": "float32"
+    },
+    "push/push_06_in.npy": {
+      "sha256": "01c6c1fa3cb01ed2cf41f4b730b4ff2615451b73eef626a22baf978e2bfb4a71",
+      "shape": [
+        640
+      ],
+      "dtype": "float32"
+    },
+    "push/push_06_out.npy": {
+      "sha256": "94482c2a71d87cfdb8d1c8f10fb78f298d11bcb9294c72f884c81e568611c9f2",
+      "shape": [
+        640
+      ],
+      "dtype": "float32"
+    },
+    "push/push_07_in.npy": {
+      "sha256": "fa513ab69735494e646b5a4a8379a3c37f96d7945a0d8b1f1661b4e54b4d5704",
+      "shape": [
+        640
+      ],
+      "dtype": "float32"
+    },
+    "push/push_07_out.npy": {
+      "sha256": "001139f75c1794d2f27649034012982ce867baac4e50d2e8f8d31cb2b5cb8823",
+      "shape": [
+        640
+      ],
+      "dtype": "float32"
+    },
+    "push/push_08_in.npy": {
+      "sha256": "8ca33aa5036bab46bcac01bc6f82b230c7373c51c83d12d96b4074f4598080d1",
+      "shape": [
+        640
+      ],
+      "dtype": "float32"
+    },
+    "push/push_08_out.npy": {
+      "sha256": "95396ab65eba7a9d549e601320f0c82dda00aad877e295d1d6e44c109c775a48",
+      "shape": [
+        640
+      ],
+      "dtype": "float32"
+    },
+    "push/push_09_in.npy": {
+      "sha256": "d711ad0f4af87d561367456c4be25a026772a570d5b56dad69ef0eeffd74c1d8",
+      "shape": [
+        640
+      ],
+      "dtype": "float32"
+    },
+    "push/push_09_out.npy": {
+      "sha256": "a21975f720a72774f2984daf045c8dc8693a3a57c81db6a545f9dbfbcd230e4c",
+      "shape": [
+        640
+      ],
+      "dtype": "float32"
+    },
+    "sample.npy": {
+      "sha256": "d723872d3a3d1ac4efead5ce560a2578654e175b74035c5f355cd4ff2ef7f0dc",
+      "shape": [
+        48000
+      ],
+      "dtype": "float32"
+    },
+    "sample.wav": {
+      "sha256": "b412d408f04d685e94e086a77897fcef86a09958be7dddc809ffa08993bd8af3"
+    },
+    "v.npy": {
+      "sha256": "1bf5802258e85c95a05f22e15f72f34bdf33a5fda9d6f8675ef36f4d6ca586e0",
+      "shape": [
+        32,
+        2,
+        298,
+        64
+      ],
+      "dtype": "float32"
+    }
+  }
+}

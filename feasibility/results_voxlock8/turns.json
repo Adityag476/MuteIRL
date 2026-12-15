@@ -1,0 +1,82 @@
+[
+  {
+    "pair": "FF1",
+    "A_overlap_impr_db": 7.491971283685416,
+    "A_tail_drop_db": -43.35401686982269,
+    "A_tail_copy_sisdr_db": -2.3531124591827393,
+    "B_target_part_sisdr_db": 12.50261116027832,
+    "B_target_part_gain_db": 0.2041310472707759,
+    "B_tail_drop_db": -2.321187486099795,
+    "B_tail_copy_sisdr_db": 1.8906794786453247
+  },
+  {
+    "pair": "FF2",
+    "A_overlap_impr_db": 14.700938060879707,
+    "A_tail_drop_db": -52.68637318107288,
+    "A_tail_copy_sisdr_db": -33.867610931396484,
+    "B_target_part_sisdr_db": 27.789478302001953,
+    "B_target_part_gain_db": 0.6298632060754346,
+    "B_tail_drop_db": -50.276625764209825,
+    "B_tail_copy_sisdr_db": -22.52458381652832
+  },
+  {
+    "pair": "FM1",
+    "A_overlap_impr_db": 15.308994177728891,
+    "A_tail_drop_db": -48.03820348691109,
+    "A_tail_copy_sisdr_db": -17.512027740478516,
+    "B_target_part_sisdr_db": 35.629539489746094,
+    "B_target_part_gain_db": 0.6406752551913931,
+    "B_tail_drop_db": -49.55547588749478,
+    "B_tail_copy_sisdr_db": -11.089248657226562
+  },
+  {
+    "pair": "FM2",
+    "A_overlap_impr_db": 15.970402680337429,
+    "A_tail_drop_db": -48.61464687209572,
+    "A_tail_copy_sisdr_db": -27.37224769592285,
+    "B_target_part_sisdr_db": 40.53905487060547,
+    "B_target_part_gain_db": 0.6759345905751757,
+    "B_tail_drop_db": -50.34411857773489,
+    "B_tail_copy_sisdr_db": -13.023431777954102
+  },
+  {
+    "pair": "MF1",
+    "A_overlap_impr_db": 8.69316366687417,
+    "A_tail_drop_db": -45.63805508824248,
+    "A_tail_copy_sisdr_db": -26.751068115234375,
+    "B_target_part_sisdr_db": 37.12782287597656,
+    "B_target_part_gain_db": 0.6646328063474805,
+    "B_tail_drop_db": -45.66101180237887,
+    "B_tail_copy_sisdr_db": -12.356466293334961
+  },
+  {
+    "pair": "MF2",
+    "A_overlap_impr_db": 14.807982546277344,
+    "A_tail_drop_db": -47.508523065387834,
+    "A_tail_copy_sisdr_db": -12.156620025634766,
+    "B_target_part_sisdr_db": 42.1590576171875,
+    "B_target_part_gain_db": 0.6702486926989271,
+    "B_tail_drop_db": -47.484015989215564,
+    "B_tail_copy_sisdr_db": -11.749641418457031
+  },
+  {
+    "pair": "MM1",
+    "A_overlap_impr_db": 7.699089013040066,
+    "A_tail_drop_db": -46.73101997306864,
+    "A_tail_copy_sisdr_db": -4.567118167877197,
+    "B_target_part_sisdr_db": 22.885883331298828,
+    "B_target_part_gain_db": 0.5750444374564201,
+    "B_tail_drop_db": 0.17694424101464684,
+    "B_tail_copy_sisdr_db": 18.387563705444336
+  },
+  {
+    "pair": "MM2",
+    "A_overlap_impr_db": 11.092042401432991,
+    "A_tail_drop_db": -47.31378507389185,
+    "A_tail_copy_sisdr_db": -14.411924362182617,
+    "B_target_part_sisdr_db": 17.110334396362305,
+    "B_target_part_gain_db": 0.5412161788966294,
+    "B_tail_drop_db": -47.01652298808685,
+    "B_tail_copy_sisdr_db": -11.442390441894531
+  }
+]
