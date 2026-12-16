@@ -25,3 +25,17 @@ feasibility/golden/**/*.wav
 Thumbs.db
 *.tmp
 ~$*.pptx
+
+# Android build outputs & large bundled binary artifacts (models/AARs/APKs)
+android/.gradle/
+android/.cxx/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.aar
+*.onnx
+android/app/src/main/assets/selftest/*.wav
+android/app/src/main/assets/ecapa/*.bin
+

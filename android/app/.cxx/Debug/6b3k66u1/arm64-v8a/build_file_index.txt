@@ -1,0 +1,1 @@
+C:\Users\Adity\Desktop\iqoo1\android\app\src\main\cpp\CMakeLists.txt
