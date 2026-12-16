@@ -28,7 +28,7 @@ Thumbs.db
 
 # Android build outputs & large bundled binary artifacts (models/AARs/APKs)
 android/.gradle/
-android/.cxx/
+**/.cxx/
 android/build/
 android/app/build/
 android/local.properties

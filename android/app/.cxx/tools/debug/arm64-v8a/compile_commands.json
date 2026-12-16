@@ -1,7 +1,0 @@
-[
-{
-  "directory": "C:/Users/Adity/Desktop/iqoo1/android/app/.cxx/Debug/6b3k66u1/arm64-v8a",
-  "command": "C:\\Users\\Adity\\AppData\\Local\\Android\\Sdk\\ndk\\28.2.13676358\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\clang++.exe --target=aarch64-none-linux-android26 --sysroot=C:/Users/Adity/AppData/Local/Android/Sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/sysroot -Dmuteirl_native_EXPORTS -isystem C:/Users/Adity/.gradle/caches/9.7.1/transforms/5c0c6e47cd00f3a4fd632ce8f88614cb/transformed/oboe-1.9.3/prefab/modules/oboe/include -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -O3 -ffast-math -fno-limit-debug-info  -fPIC -O3 -ffast-math -Wall -Wextra -o CMakeFiles\\muteirl_native.dir\\muteirl_native.cpp.o -c C:\\Users\\Adity\\Desktop\\iqoo1\\android\\app\\src\\main\\cpp\\muteirl_native.cpp",
-  "file": "C:\\Users\\Adity\\Desktop\\iqoo1\\android\\app\\src\\main\\cpp\\muteirl_native.cpp"
-}
-]
