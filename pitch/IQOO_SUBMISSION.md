@@ -45,9 +45,9 @@ Active noise-cancelling (ANC) headphones block steady noise like traffic or fans
 - **Turn-taking & leak control:** Interferer muted by **−47.41 dB** median after overlap (8/8) and **−47.25 dB** in clean turn-taking (6/8); offline ECAPA guard achieved **0.0% false mutes** and caught 91.8% of wrong-voice windows (~2.5 s window).
 - **Android runtime parity & speed:** `sherpa-onnx` matches the reference Python package at **+45.73 to +52.59 dB** SI-SDR (+55.5 dB vs golden reference). Laptop CPU baseline runs 40 ms chunks at **20.37 ms** p50 (**0.51× real-time**); estimated pipeline latency is **~84 ms + device audio round-trip**.
 
-## Verified Android Prototype Status (Round 2)
+## Verified Android Prototype Status (Round 2 — Real Galaxy S23 FE)
 - **Built APK (`MuteIRL-round2-arm64.apk`):** Complete Kotlin + C++ Oboe + `sherpa-onnx` + ECAPA-TDNN + CameraX/ML Kit app with offline bundled models and `4/4` passing JVM unit tests.
-- **Android 16 Verification (`Medium_Phone_API_36.1` emulator):** Oboe AAudio 48 kHz (`ovf=0`, `und=0`, ~36 ms burst I/O); VoxLock golden parity **53.18 / 53.64 / 53.08 dB** (1T/2T/4T, PASS ≥ 30 dB); ECAPA Guard C++ Fbank80 + ONNX **`cos(target) = 0.685` vs `cos(interferer) = 0.032`**. *(Emulator CPU RTF 1.28–1.65× is virtualized x86_64; physical Snapdragon phone timing & real-room tuning come next.)*
+- **Galaxy S23 FE (`SM-S711B`, Exynos 2200, Android 16 / API 36, CPU):** Oboe AAudio `48 kHz` (`96 fr` in/out, **~4.0 ms burst I/O**, `ovf=0`, `und=0`); **real-time on CPU** — `2T`: `p50 32.84 ms / p95 33.64 ms` (RTF `0.82/0.84`, enroll `284 ms`, **`102.8 ms`** est. total), `4T`: `p50 29.93 ms / p95 32.55 ms` (**`99.9 ms`** est. total); golden parity **`52.65 / 53.46 / 53.01 dB`** (PASS ≥ 30 dB); ECAPA Guard **`cos(target) = 0.685` vs `cos(interferer) = 0.032`** (`234.6 ms` / 1.5 s window). *(Real-room 1–2 m tuning & Snapdragon QNN/NNAPI NPU evaluation remain next milestones.)*
 
 ## Open-Source Components
 All Apache-2.0 licensed: **VoxLock** (`arbazsiddiqui/voxlock`), **ECAPA-TDNN ONNX** (`penta2himajin/ecapa-tdnn-onnx`), **sherpa-onnx** (`k2-fsa/sherpa-onnx`), and **Oboe**.

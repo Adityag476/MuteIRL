@@ -38,7 +38,9 @@ android/local.properties
 *.onnx
 *.mp4
 submission/ui*.xml
+submission/s23_ui*.xml
 submission/emu_*.png
+submission/s23fe_*.png
 android/app/src/main/assets/selftest/*.wav
 android/app/src/main/assets/ecapa/*.bin
 

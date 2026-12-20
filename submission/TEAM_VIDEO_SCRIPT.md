@@ -25,7 +25,7 @@
 > "We didn't just pitch slides — we benchmarked **and** built the Android app.
 > - Across 8 distinct speaker pairs (16 speakers) mixed at equal 0 dB volume, VoxLock improved target speech clarity by **+12.90 dB median SI-SDR**.
 > - We proved lip gating matters: noisy enrollment locked **8/8** at +5 dB SNR, while 0 dB overlap caused wrong-speaker locks in 2/8 pairs.
-> - Our native Kotlin + C++ Oboe + `sherpa-onnx` Android APK bundles the models offline, passes unit tests, includes a built-in **Phone Lab** benchmark and 6-second A/B recorder, and reproduces the Python reference at **+46 to +55 dB** SI-SDR."
+> - Our native Kotlin + C++ Oboe + `sherpa-onnx` Android APK runs **real-time on a Samsung Galaxy S23 FE CPU** — **32.8 ms median / 33.6 ms p95** on 40 ms chunks (~103 ms mouth-to-ear), **4 ms Oboe bursts**, **0 underruns**, **53.5 dB golden parity**, and 4/4 passing unit tests.
 
 ## 0:55 – 1:15 | Team Intro (20 s)
 *(Each teammate says 1 crisp sentence; if solo, list what you owned)*

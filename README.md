@@ -10,11 +10,16 @@ Point your phone at one person in a noisy room, tap their face, and after a 3-se
 - **Android APK (`com.muteirl.app`):** Complete Kotlin + C++ Oboe + `sherpa-onnx` + ECAPA-TDNN + CameraX/ML Kit app implementing `Look → Lock → Listen`, `Quick 3s Audio Lock`, live `Focus / Bypass` toggle, 6 s A/B recorder, and built-in **Phone Lab** benchmark.
 - **Phone APK Build:** `arm64-v8a` debug APK built and staged locally (`submission/MuteIRL-round2-arm64.apk`, ~218 MiB with offline models bundled; upload link shared separately on the portal).
 - **Unit Tests:** `4/4` JVM unit tests passing (`WavAndSiSdrTest`: PCM16 round-trip, SI-SDR scale invariance/orthogonality, ECAPA RMS/dot math, malformed WAV guard).
-- **Android 16 Verification (Emulator):** Installed and verified end-to-end on `Medium_Phone_API_36.1` (`x86_64`, API 36, optional `-PincludeX86_64=true` build):
-  - **Oboe AAudio Full-Duplex:** `48 kHz` mono float, in `768 fr` / out `960 fr` (~36.0 ms burst I/O), `ovf=0`, `und=0`.
-  - **VoxLock int8 Golden Parity (`FM1`):** `53.18 dB` (1T), `53.64 dB` (2T), `53.08 dB` (4T) SI-SDR (**PASS**, bar ≥ 30 dB).
-  - **ECAPA-TDNN Identity Guard (C++ Fbank80 + ONNX):** `cos(target) = 0.685` vs `cos(interferer) = 0.032` (`109.9 ms` idle run / `452.3 ms` screenshot run per 1.5 s window).
-  - *Note:* Emulator CPU RTF (`1.28–1.65×`) reflects virtualized `x86_64` emulation—not a physical Snapdragon phone. Physical-phone `arm64-v8a` timing and real-room tuning are the next validation step. Current runtime uses `provider = "cpu"` (QNN/NNAPI NPU benchmarking is a planned next milestone).
+- **Real Phone Verification (Samsung Galaxy S23 FE, `SM-S711B`, Exynos 2200 `s5e9925`, Android 16 / API 36, `arm64-v8a`):**
+  - **Oboe AAudio Full-Duplex:** `48 kHz` mono float, in `96 fr` / out `96 fr` (**~4.0 ms burst I/O**), `ovf=0`, `und=0`.
+  - **VoxLock int8 Real-Time Speed (`40 ms` chunks, CPU):**
+    - `2T` (default): enroll `284.2 ms`, **`p50 = 32.84 ms` (RTF `0.821`) | `p95 = 33.64 ms` (RTF `0.841`)**, est. mouth-to-ear **`102.8 ms`**.
+    - `4T`: enroll `299.5 ms`, **`p50 = 29.93 ms` (RTF `0.748`) | `p95 = 32.55 ms` (RTF `0.814`)**, est. mouth-to-ear **`99.9 ms`**.
+    - `1T`: enroll `580.7 ms`, `p50 = 36.59 ms` (RTF `0.915`) | `p95 = 40.17 ms` (RTF `1.004`), est. mouth-to-ear `106.6 ms`.
+  - **VoxLock int8 Golden Parity (`FM1`):** **`52.65 dB` (1T) / `53.46 dB` (2T) / `53.01 dB` (4T)** SI-SDR (**PASS**, bar ≥ 30 dB).
+  - **ECAPA-TDNN Identity Guard (C++ Fbank80 + ONNX):** `cos(target) = 0.685` vs `cos(interferer) = 0.032` (`234.6 ms` per 1.5 s window, 500 ms hop).
+  - *Notes:* Current runtime uses `provider = "cpu"` (Snapdragon QNN/NNAPI NPU benchmarking and real-room 1–2 m recordings remain next milestones). Debug APK triggers Android 16's 16 KB page-size compatibility dialog (dismiss with "Don't show again"); aligning native `.so` libraries is noted for release packaging.
+  - Earlier Android 16 `x86_64` emulator log kept in [`submission/emulator_benchmark.txt`](submission/emulator_benchmark.txt); S23 FE raw log in [`submission/s23fe_benchmark.txt`](submission/s23fe_benchmark.txt).
 - **Round 2 Fixes Shipped:**
   - Android 15/16 edge-to-edge `WindowInsets` padding so headers/buttons never overlap system bars.
   - `onStart()` / `onStop()` Oboe audio lifecycle safety when backgrounded.

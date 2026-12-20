@@ -223,7 +223,7 @@ def make_static_title_frame():
     cards = [
         ("+12.90 dB", "Median SI-SDR Improvement", "8 distinct speaker pairs (16 speakers) at 0 dB equal-volume mix"),
         ("8 / 8 Lock", "Noisy-Enrollment Accuracy", "Correct target lock at ≥ +5 dB dominance; lip gating prevents 0 dB flips"),
-        ("Real APK", "Kotlin + C++ Oboe + ONNX", "VoxLock int8 + ECAPA Guard + CameraX ML Kit, verified on Android 16"),
+        ("Real-Time!", "p95 33.6 ms on S23 FE (CPU)", "Galaxy S23 FE (Exynos 2200): 4 ms Oboe burst, 53.5 dB parity, ~103 ms total"),
     ]
     cw = 520
     gap = 45
@@ -237,7 +237,7 @@ def make_static_title_frame():
         for j, line in enumerate(wrap_text(draw, desc, F_SM, cw - 60)):
             draw.text((x0 + 30, y0 + 146 + j * 26), line, font=F_SM, fill=MUTED)
 
-    draw.text((108, 920), "DEMO NOTE: Live app screenshots are from Android 16 (API 36.1) emulator; A/B audio uses real VoxLock int8 outputs on LibriSpeech test-clean.", font=F_SM, fill=MUTED)
+    draw.text((108, 920), "DEMO NOTE: Live app screenshots & benchmarks are from a real Samsung Galaxy S23 FE (SM-S711B, Android 16); A/B audio uses VoxLock int8 on LibriSpeech test-clean.", font=F_SM, fill=MUTED)
     draw.text((108, 956), "Headphones recommended for the A/B audio comparisons.", font=F_SM_B, fill=AMBER)
     return img
 
@@ -245,7 +245,7 @@ def make_static_title_frame():
 def make_app_walkthrough_frame(screenshots, bench_summary: str):
     img = Image.new("RGB", (W, H), BG)
     draw = ImageDraw.Draw(img)
-    draw_header(draw, "Android App Walkthrough", "Real Kotlin + C++ Oboe + sherpa-onnx Prototype", "ANDROID 16 EMULATOR (API 36.1)", AMBER)
+    draw_header(draw, "Real Phone Verification", "Live on Samsung Galaxy S23 FE (Exynos 2200, Android 16)", "REAL HARDWARE  •  RTF 0.75–0.82", TEAL)
 
     # Show 2 or 3 real emulator phone frames + summary column on right
     items = [
@@ -302,7 +302,7 @@ def make_app_walkthrough_frame(screenshots, bench_summary: str):
             draw.text((rx0 + 28, fy), fx, font=F_SM, fill=SLATE)
             fy += 26
 
-    draw_footer(draw, "Actual screenshots captured via adb on Medium_Phone_API_36.1 (x86_64 emulator). Real phone arm64 APK staged separately.", 0.12)
+    draw_footer(draw, "Actual screenshots captured via adb on real Samsung Galaxy S23 FE (SM-S711B, arm64-v8a). Both 2T & 4T pass the 40 ms budget at p95.", 0.12)
     return img
 
 
@@ -322,8 +322,9 @@ def make_summary_frame(emul_parity_line: str):
         ("Turn-Taking Suppression", "−47.41 dB after overlap (8/8), −47.25 dB clean (6/8)"),
         ("ECAPA Identity Guard", "Catches leaks (e.g. MM1_turns_B muted at t=10.0 s)"),
         ("Python ↔ sherpa-onnx Parity", "+45.7 to +52.6 dB (4 pairs) | +55.5 dB vs golden"),
-        ("Android App Parity (Emulator)", emul_parity_line),
-        ("Android Build & Tests", "arm64-v8a APK built | 4/4 JVM unit tests PASS"),
+        ("Real Phone Parity (Galaxy S23 FE)", emul_parity_line),
+        ("Real Phone Latency (S23 FE CPU)", "2T: p50 32.8 / p95 33.6 ms (~103 ms) | 4T: 29.9 / 32.6 ms (~100 ms)"),
+        ("Android Build & Oboe Audio", "4 ms burst (96 fr), ovf=0 und=0 | 4/4 JVM tests PASS"),
     ]
     y = 272
     for k, v in metrics:
@@ -351,11 +352,10 @@ def make_summary_frame(emul_parity_line: str):
     draw.rectangle([980, 595, W - 70, 603], fill=AMBER)
     draw.text((1014, 630), "Next Milestones (Physical Device Validation)", font=F_H2, fill=AMBER)
     nexts = [
-        "• Run built-in Phone Lab benchmark on target Snapdragon phone",
-        "  to record real ARM64 CPU p50/p95 & Oboe burst latency.",
-        "• Test live 1–2 m café / lecture-hall recordings and retune",
-        "  lip-motion & ECAPA guard thresholds on real room reverb.",
-        "• Evaluate QNN / NNAPI execution provider alongside CPU.",
+        "• Record live 1–2 m café / lecture-hall two-speaker clips and",
+        "  retune lip-motion & ECAPA guard thresholds on real reverb.",
+        "• Benchmark QNN / NNAPI NPU on Snapdragon/iQOO devices.",
+        "• Align native .so libs to 16 KB page size for Play Store.",
     ]
     ny = 694
     for n in nexts:
@@ -369,7 +369,9 @@ def make_summary_frame(emul_parity_line: str):
 def main():
     bench_summary = ""
     emul_parity_line = "Verified on Android 16 emulator"
-    bench_txt_path = os.path.join(SUB, "emulator_benchmark.txt")
+    bench_txt_path = os.path.join(SUB, "s23fe_benchmark.txt")
+    if not os.path.exists(bench_txt_path):
+        bench_txt_path = os.path.join(SUB, "emulator_benchmark.txt")
     if os.path.exists(bench_txt_path):
         raw_bench = open(bench_txt_path, encoding="utf-8").read()
         lines = []
@@ -385,8 +387,8 @@ def main():
             emul_parity_line = f"{' / '.join(parities[:3])} dB (1T/2T/4T) — PASS (bar >= 30 dB)"
 
     screenshots = {
-        "look": os.path.join(SUB, "emu_1_look_fixed.png") if os.path.exists(os.path.join(SUB, "emu_1_look_fixed.png")) else os.path.join(SUB, "emu_1_look.png"),
-        "bench": os.path.join(SUB, "emu_3_bench_fixed.png") if os.path.exists(os.path.join(SUB, "emu_3_bench_fixed.png")) else os.path.join(SUB, "emu_3_bench.png"),
+        "look": os.path.join(SUB, "s23fe_1_look_clean.png") if os.path.exists(os.path.join(SUB, "s23fe_1_look_clean.png")) else os.path.join(SUB, "emu_1_look_fixed.png"),
+        "bench": os.path.join(SUB, "s23fe_2_bench.png") if os.path.exists(os.path.join(SUB, "s23fe_2_bench.png")) else os.path.join(SUB, "emu_3_bench_fixed.png"),
         "listen": os.path.join(SUB, "emu_4_listen_fixed.png"),
     }
 

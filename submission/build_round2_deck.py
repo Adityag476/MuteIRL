@@ -154,8 +154,8 @@ def main():
 
     kpis = [
         ("+12.90 dB", "Median voice isolation across 8 speaker pairs (16 speakers, 0 dB equal-volume mix)"),
-        ("53.6 dB Parity", "Verified live inside Android 16 (golden FM1 SI-SDR >= 30 dB PASS, 2 threads)"),
-        ("Working APK", "arm64-v8a build + 4/4 unit tests + Phone Lab benchmark + real A/B audio demo"),
+        ("p95 33.6 ms", "Real Galaxy S23 FE (Exynos 2200, CPU, 2T) — under 40 ms budget, ~103 ms total"),
+        ("53.5 dB Parity", "Verified live on S23 FE (Oboe 4 ms burst, 0 underruns, 4/4 JVM unit tests PASS)"),
     ]
     for i, (big, desc) in enumerate(kpis):
         x = 0.85 + i * 3.95
@@ -307,47 +307,43 @@ def main():
     rect(s6, 7.40, 4.10, 5.38, 0.08, fill_color=TEAL_DARK)
     textbox(s6, 7.64, 4.30, 4.90, 0.36, "Runtime Parity & Honest Limits", size=15.5, color=DARK, bold=True)
     rich_bullets(s6, 7.64, 4.70, 4.90, 1.30, [
-        ("sherpa-onnx C++/JNI parity:", "+45.7 to +52.6 dB SI-SDR vs Python (4 pairs); +55.5 dB vs golden (FM1_int8)."),
-        ("Laptop != Phone:", "Ryzen 9 CPU runs 40 ms chunks at 20.4 ms p50 (RTF 0.51). Physical phone ARM64 latency is measured next via Phone Lab."),
+        ("sherpa-onnx C++/JNI parity:", "+45.7 to +52.6 dB SI-SDR vs Python; +53.46 dB live on Galaxy S23 FE (2T)."),
+        ("Real phone beats 40 ms budget:", "Galaxy S23 FE CPU runs 40 ms chunks at p50 32.8 ms / p95 33.6 ms (2T) and 29.9 / 32.6 ms (4T) — ~100–103 ms est. mouth-to-ear."),
     ], size=10.8, color=SLATE, space_after=6)
 
     textbox(s6, 0.55, 6.26, 12.23, 0.45,
-            "Estimated mouth-to-ear latency: 24 ms algorithmic hold-back + 40 ms chunk + per-chunk compute + Android Oboe round-trip (~84 ms + device I/O on laptop CPU baseline). Dry LibriSpeech tests only so far; real-room acoustics tested next.",
+            "Galaxy S23 FE (SM-S711B, Exynos 2200, Android 16, CPU): 24 ms alg + 40 ms chunk + 32.8 ms CPU (2T) + 6.0 ms Oboe = 102.8 ms est. mouth-to-ear (99.9 ms at 4T). Dry LibriSpeech audio; real-room acoustics next.",
             size=10.2, color=MUTED)
 
-    # ---------- SLIDE 7: WORKING ANDROID PROTOTYPE (NEW!) ----------
+    # ---------- SLIDE 7: WORKING ANDROID PROTOTYPE (REAL S23 FE!) ----------
     s7 = prs.slides.add_slide(blank)
-    chrome(s7, "06 / Working Android Prototype (Round 2)", "Real Kotlin + C++ Oboe + sherpa-onnx APK running on Android 16", 7)
+    chrome(s7, "06 / Real-Device Verification (Round 2)", "Verified real-time on Samsung Galaxy S23 FE (Android 16, CPU)", 7)
 
-    look_shot = os.path.join(SUB, "emu_1_look_fixed.png")
-    if not os.path.exists(look_shot):
-        look_shot = os.path.join(SUB, "emu_1_look.png")
-    bench_shot = os.path.join(SUB, "emu_3_bench_fixed.png")
-    if not os.path.exists(bench_shot):
-        bench_shot = os.path.join(SUB, "emu_3_bench.png")
+    look_shot = os.path.join(ASSETS, "s23fe_look.png")
+    bench_shot = os.path.join(ASSETS, "s23fe_bench.png")
 
     # Phone screenshot 1: LOOK
     if os.path.exists(look_shot):
         rect(s7, 0.55, 1.38, 2.58, 5.05, fill_color=DARK, line_color=TEAL_DARK, line_pt=1.8, rounded=True)
         add_pic_fit(s7, look_shot, 0.65, 1.48, 2.38, 4.85)
-        textbox(s7, 0.55, 6.48, 2.58, 0.32, "1. LOOK Screen (CameraX + ML Kit)", size=9.8, color=DARK, bold=True, align=PP_ALIGN.CENTER)
+        textbox(s7, 0.55, 6.48, 2.58, 0.32, "1. LOOK (Live Camera on S23 FE)", size=9.6, color=DARK, bold=True, align=PP_ALIGN.CENTER)
 
     # Phone screenshot 2: Phone Lab Benchmark
     if os.path.exists(bench_shot):
         rect(s7, 3.35, 1.38, 2.58, 5.05, fill_color=DARK, line_color=TEAL_DARK, line_pt=1.8, rounded=True)
         add_pic_fit(s7, bench_shot, 3.45, 1.48, 2.38, 4.85)
-        textbox(s7, 3.35, 6.48, 2.58, 0.32, "2. Phone Lab (Parity PASS)", size=9.8, color=DARK, bold=True, align=PP_ALIGN.CENTER)
+        textbox(s7, 3.35, 6.48, 2.58, 0.32, "2. Phone Lab (p95 32.6–33.6 ms)", size=9.6, color=DARK, bold=True, align=PP_ALIGN.CENTER)
 
-    # Right side: Live Emulator Verification + Round 2 Fixes
+    # Right side: Real S23 FE Verification + Round 2 Fixes
     rect(s7, 6.22, 1.38, 6.56, 2.68, fill_color=WHITE, line_color=BORDER, line_pt=1.0, rounded=True)
     rect(s7, 6.22, 1.38, 6.56, 0.08, fill_color=TEAL)
-    textbox(s7, 6.48, 1.56, 6.04, 0.36, "Verified Inside Android 16 Emulator (API 36.1)", size=15.5, color=DARK, bold=True)
+    textbox(s7, 6.48, 1.56, 6.04, 0.36, "Galaxy S23 FE (SM-S711B, Exynos 2200, API 36)", size=15.0, color=DARK, bold=True)
     rich_bullets(s7, 6.48, 1.98, 6.04, 1.95, [
-        ("Oboe AAudio Full-Duplex:", "48 kHz mono float; in 768 fr / out 960 fr (~36 ms burst I/O), ovf=0, und=0."),
-        ("VoxLock Golden Parity:", "1T: 53.18 dB | 2T: 53.64 dB | 4T: 53.08 dB vs FM1 golden (bar >= 30 dB: PASS)."),
-        ("ECAPA C++ Fbank + ONNX:", "cos(target) = 0.685 vs cos(interferer) = 0.032 (0.653 gap); verified on Android."),
-        ("Honesty note:", "Emulator x86_64 CPU RTF was 1.28–1.65x (virtualized CPU); physical phone arm64 timing is pending."),
-    ], size=11.0, color=SLATE, space_after=6)
+        ("Oboe AAudio Full-Duplex:", "48 kHz mono float; 96 fr in/out (~4.0 ms burst I/O), ovf=0, und=0."),
+        ("Real-Time CPU Speed:", "2T: p50 32.84 / p95 33.64 ms (RTF 0.82 / 0.84, enroll 284 ms). 4T: p50 29.93 / p95 32.55 ms (est. 99.9 ms total)."),
+        ("VoxLock Golden Parity:", "1T: 52.65 dB | 2T: 53.46 dB | 4T: 53.01 dB vs FM1 golden (PASS >= 30 dB)."),
+        ("ECAPA C++ Fbank + ONNX:", "cos(target) = 0.685 vs cos(interferer) = 0.032 (234.6 ms / 1.5 s win)."),
+    ], size=10.8, color=SLATE, space_after=6)
 
     rect(s7, 6.22, 4.24, 6.56, 2.19, fill_color=WHITE, line_color=BORDER, line_pt=1.0, rounded=True)
     rect(s7, 6.22, 4.24, 6.56, 0.08, fill_color=AMBER)
@@ -358,7 +354,7 @@ def main():
         ("Build & unit tests:", "arm64-v8a debug APK built (218 MiB w/ bundled models) + 4/4 JVM tests PASS."),
     ], size=10.8, color=SLATE, space_after=5)
 
-    textbox(s7, 6.22, 6.48, 6.56, 0.32, "Optional -PincludeX86_64=true flag enables emulator testing; default APK targets arm64-v8a phones.", size=9.2, color=MUTED)
+    textbox(s7, 6.22, 6.48, 6.56, 0.32, "Verified via adb on real SM-S711B (arm64-v8a). USB-C wired earphones supported natively.", size=9.2, color=MUTED)
 
     # ---------- SLIDE 8: OPEN STACK, DELIVERABLES & NEXT STEPS ----------
     s8 = prs.slides.add_slide(blank)
@@ -367,9 +363,9 @@ def main():
     # Top row: 4 Deliverable cards
     delivs = [
         ("WORKING APK", "MuteIRL-round2-arm64.apk", "Offline models bundled; installs directly on Android 8+ arm64 phones; built-in Phone Lab."),
-        ("DEMO VIDEO", "Real Audio + App Proof", "A/B playback of FM1, MM2, 0 vs +5 dB enrollment, MM1 Guard trace, + Android 16 screenshots."),
+        ("DEMO VIDEO", "Real Audio + S23 FE Proof", "A/B playback of FM1, MM2, 0 vs +5 dB enrollment, MM1 Guard trace, + real S23 FE screenshots."),
         ("CODE REPO", "Adityag476/MuteIRL", "Kotlin + C++ Oboe + CameraX + ML Kit + feasibility scripts, JSON results & golden manifest."),
-        ("TESTED & HONEST", "4/4 Unit Tests + Parity", "Zero fabricated phone claims; emulator vs laptop numbers clearly separated & reproducible."),
+        ("TESTED ON PHONE", "Galaxy S23 FE + 4/4 Tests", "p95 33.6 ms (2T) & 32.6 ms (4T) < 40 ms budget; 53.5 dB golden parity; 4 ms Oboe burst."),
     ]
     for i, (tag, head, desc) in enumerate(delivs):
         x = 0.55 + i * 3.12
@@ -396,10 +392,10 @@ def main():
     rect(s8, 0.55, 5.28, 12.23, 1.38, fill_color=TEAL_SOFT, line_color=TEAL, line_pt=1.0, rounded=True)
     textbox(s8, 0.82, 5.42, 11.7, 0.32, "Next Milestones (After Round 2)", size=13.5, color=TEAL_DARK, bold=True)
     textbox(s8, 0.82, 5.76, 11.7, 0.78,
-            "1) Run Phone Lab on physical Snapdragon / iQOO device with wired earphones to log real ARM64 CPU p50/p95 & Oboe round-trip latency.   "
-            "2) Record real-room 1–2 m café & lecture-hall test pairs to retune lip-motion and ECAPA guard thresholds.   "
-            "3) Benchmark QNN / NNAPI NPU execution provider alongside CPU (current prototype runs provider=\"cpu\").   "
-            "4) Optional: replace temp enrollment WAV with sherpa-onnx C API in-memory SetVoiceSample() shim.",
+            "1) Test live 1–2 m café & lecture-hall two-speaker recordings on S23 FE to retune lip-motion and ECAPA guard thresholds.   "
+            "2) Switch default runtime threads from 2T to 4T (if thermal headroom holds: p95 32.55 vs 33.64 ms, ~99.9 ms total).   "
+            "3) Benchmark QNN / NNAPI NPU execution provider on Snapdragon/iQOO devices (current APK runs provider=\"cpu\").   "
+            "4) Update native libs for 16 KB page-size alignment before Play Store release + optional in-memory SetVoiceSample() shim.",
             size=10.9, color=DARK)
 
     prs.save(OUT_PPTX)

@@ -20,11 +20,11 @@
 
 ## Verified Build & Test Facts (Safe to Quote in Portal / Q&A)
 - **Unit tests:** `4/4` JVM unit tests passing (`WavAndSiSdrTest`).
-- **Android 16 emulator verification (`Medium_Phone_API_36.1`, x86_64):**
-  - Oboe AAudio full-duplex `48 kHz` (`768 fr` in / `960 fr` out, ~36 ms burst I/O, `ovf=0`, `und=0`).
-  - VoxLock `int8` golden parity (`FM1`): `53.18 dB` (1T), `53.64 dB` (2T), `53.08 dB` (4T) SI-SDR (**PASS ≥ 30 dB**).
-  - ECAPA Guard C++ Fbank80 + ONNX: `cos(target) = 0.685` vs `cos(interferer) = 0.032` (`109.9–452.3 ms` emulator variance / 1.5 s window).
-  - *(Note: Emulator CPU RTF `1.28–1.65×` is virtualized x86_64, not a physical Snapdragon phone.)*
+- **Real Phone Verification — Samsung Galaxy S23 FE (`SM-S711B`, Exynos 2200, Android 16 / API 36, CPU):**
+  - Oboe AAudio full-duplex `48 kHz` (`96 fr` in / `96 fr` out, **~4.0 ms burst I/O**, `ovf=0`, `und=0`).
+  - VoxLock `int8` real-time speed (`40 ms` chunks): **`2T` p50 `32.84 ms` / p95 `33.64 ms` (RTF `0.821/0.841`, est. `102.8 ms` total)** | **`4T` p50 `29.93 ms` / p95 `32.55 ms` (RTF `0.748/0.814`, est. `99.9 ms` total)**.
+  - VoxLock `int8` golden parity (`FM1`): **`52.65 dB` (1T) / `53.46 dB` (2T) / `53.01 dB` (4T)** SI-SDR (**PASS ≥ 30 dB**).
+  - ECAPA Guard C++ Fbank80 + ONNX: `cos(target) = 0.685` vs `cos(interferer) = 0.032` (`234.6 ms` / 1.5 s window).
 - **Laptop LibriSpeech baseline (`feasibility/VOXLOCK_RESULTS.md`, 8 speaker pairs / 16 speakers):**
   - `+12.90 dB` median SI-SDR improvement at `0 dB` mix (`+15.06` cross-gender, `+9.40` same-gender).
   - `8/8` correct locks at `≥ +5 dB` enrollment SNR; `6/8` at `0 dB`.

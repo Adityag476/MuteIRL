@@ -1,0 +1,31 @@
+=== MuteIRL Phone Benchmark (Samsung Galaxy S23 FE — Real Hardware) ===
+Device: samsung SM-S711B (s5e9925 / s5e9925 — Exynos 2200, India)
+ABI: arm64-v8a,armeabi-v7a,armeabi | Provider: cpu
+Android: 16 (API 36)
+Audio: Oboe AAudio/AAudio | In 48000Hz (96 fr) | Out 48000Hz (96 fr) | Burst IO ~4.0 ms | ovf=0 und=0
+
+[VoxLock int8 | 1T | 40 ms]
+  enroll: 580.7 ms
+  p50: 36.59 ms (RTF 0.915) | p95: 40.17 ms (RTF 1.004)
+  golden parity SI-SDR: 52.65 dB (pass >= 30 dB: PASS)
+  est mouth-to-ear: 106.6 ms (24 alg + 40 chunk + 36.6 CPU + 6.0 Oboe)
+
+[VoxLock int8 | 2T | 40 ms]
+  enroll: 284.2 ms
+  p50: 32.84 ms (RTF 0.821) | p95: 33.64 ms (RTF 0.841)
+  golden parity SI-SDR: 53.46 dB (pass >= 30 dB: PASS)
+  est mouth-to-ear: 102.8 ms (24 alg + 40 chunk + 32.8 CPU + 6.0 Oboe)
+
+[VoxLock int8 | 4T | 40 ms]
+  enroll: 299.5 ms
+  p50: 29.93 ms (RTF 0.748) | p95: 32.55 ms (RTF 0.814)
+  golden parity SI-SDR: 53.01 dB (pass >= 30 dB: PASS)
+  est mouth-to-ear: 99.9 ms (24 alg + 40 chunk + 29.9 CPU + 6.0 Oboe)
+
+[ECAPA-TDNN Identity Guard]
+  1.5 s window time: 234.6 ms
+  cos(target FM1 output): 0.685 | cos(interferer): 0.032
+
+Note: Real physical hardware measurement captured via adb on SM-S711B (Galaxy S23 FE, arm64-v8a).
+2T and 4T both meet the 40.0 ms real-time chunk budget at p95 (33.64 ms and 32.55 ms).
+Real-room two-speaker recordings and Snapdragon NPU (QNN/NNAPI) evaluation remain next milestones.
