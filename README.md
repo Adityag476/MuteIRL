@@ -1,8 +1,25 @@
-# MuteIRL — iQOO Submission (Open Innovation)
+# MuteIRL — iQOO Open Innovation (Round 2 Prototype)
 
 **A "Solo" button for real-life conversations, running 100% on-device.**
 
 Point your phone at one person in a noisy room, tap their face, and after a 3-second lock you hear only their voice in your wired earphones. No cloud servers, no external custom hardware.
+
+---
+
+## Round 2 Status (Working Android Prototype)
+- **Android APK (`com.muteirl.app`):** Complete Kotlin + C++ Oboe + `sherpa-onnx` + ECAPA-TDNN + CameraX/ML Kit app implementing `Look → Lock → Listen`, `Quick 3s Audio Lock`, live `Focus / Bypass` toggle, 6 s A/B recorder, and built-in **Phone Lab** benchmark.
+- **Phone APK Build:** `arm64-v8a` debug APK built and staged locally (`submission/MuteIRL-round2-arm64.apk`, ~218 MiB with offline models bundled; upload link shared separately on the portal).
+- **Unit Tests:** `4/4` JVM unit tests passing (`WavAndSiSdrTest`: PCM16 round-trip, SI-SDR scale invariance/orthogonality, ECAPA RMS/dot math, malformed WAV guard).
+- **Android 16 Verification (Emulator):** Installed and verified end-to-end on `Medium_Phone_API_36.1` (`x86_64`, API 36, optional `-PincludeX86_64=true` build):
+  - **Oboe AAudio Full-Duplex:** `48 kHz` mono float, in `768 fr` / out `960 fr` (~36.0 ms burst I/O), `ovf=0`, `und=0`.
+  - **VoxLock int8 Golden Parity (`FM1`):** `53.18 dB` (1T), `53.64 dB` (2T), `53.08 dB` (4T) SI-SDR (**PASS**, bar ≥ 30 dB).
+  - **ECAPA-TDNN Identity Guard (C++ Fbank80 + ONNX):** `cos(target) = 0.685` vs `cos(interferer) = 0.032` (`109.9 ms` idle run / `452.3 ms` screenshot run per 1.5 s window).
+  - *Note:* Emulator CPU RTF (`1.28–1.65×`) reflects virtualized `x86_64` emulation—not a physical Snapdragon phone. Physical-phone `arm64-v8a` timing and real-room tuning are the next validation step. Current runtime uses `provider = "cpu"` (QNN/NNAPI NPU benchmarking is a planned next milestone).
+- **Round 2 Fixes Shipped:**
+  - Android 15/16 edge-to-edge `WindowInsets` padding so headers/buttons never overlap system bars.
+  - `onStart()` / `onStop()` Oboe audio lifecycle safety when backgrounded.
+  - **Phone Lab** saves/restores the active ECAPA voiceprint and restarts `LISTEN` cleanly on close.
+  - ECAPA Guard waits for a full 1.5 s buffer before evaluating; A/B recorder buffers raw/isolated streams independently so push-0 holdback cannot drop raw samples; `try/catch` error surfacing for model init/enrollment/benchmarking.
 
 ---
 
@@ -39,7 +56,7 @@ Cloud-based speech enhancement cannot fix live face-to-face conversations: netwo
 | **Camera** | Active **only** during the 3-second Lock step to detect faces and track lip movement so enrollment records only the chosen speaker talking alone. Turns off as soon as the voice lock is confirmed. |
 | **Voice / Audio Hardware** | Built-in phone microphone captures room audio at 48 kHz via Android **Oboe** low-latency native audio (resampled to 16 kHz off the audio thread) and plays isolated speech into **wired earphones**. |
 | **Sensors** | No specialized external sensors or custom headphones required—once locked, tracking is purely acoustic, so the phone can sit stationary on a table regardless of orientation. |
-| **On-Device AI (100% Local)** | 1. **Lip/Face Gating:** Vision check ensures the 3-second sample captures the target speaker cleanly (≥ +5 dB dominance).<br>2. **Streaming Target Speaker Extraction (`VoxLock` int8, ~74 MiB / 27M params via `sherpa-onnx`):** Processes 40 ms audio chunks locally to isolate the enrolled voice (benchmarking CPU & Snapdragon NPU on device).<br>3. **Identity Guard (`ECAPA-TDNN` ONNX):** Continuously verifies that extracted output still matches the enrolled voiceprint (~2.5 s smoothed window) and fades out if the target stops and another speaker leaks through. |
+| **On-Device AI (100% Local)** | 1. **Lip/Face Gating:** Vision check ensures the 3-second sample captures the target speaker cleanly (≥ +5 dB dominance).<br>2. **Streaming Target Speaker Extraction (`VoxLock` int8, ~74 MiB / 27M params via `sherpa-onnx`):** Processes 40 ms audio chunks locally on CPU (`provider = "cpu"`; Snapdragon QNN/NNAPI NPU benchmarking planned next).<br>3. **Identity Guard (`ECAPA-TDNN` ONNX):** Continuously verifies that extracted output still matches the enrolled voiceprint (1.5 s window, 0.5 s hop, 3-window median hysteresis `0.21` / `0.26`) and fades out if the target stops and another speaker leaks through. |
 
 ---
 
@@ -62,8 +79,27 @@ All measurements trace to [`feasibility/VOXLOCK_RESULTS.md`](feasibility/VOXLOCK
 
 ---
 
+## Building the Android App
+The large binary dependencies (`*.onnx`, `*.aar`, `fbank_filterbank.bin`, `selftest/*.wav`) are excluded from git via `.gitignore`. Place the following Apache-2.0 files under `android/app/`:
+- `libs/sherpa-onnx-static-link-onnxruntime-2.0.4.aar`
+- `src/main/assets/voxlock/{enroll.onnx, chunk_int8.onnx}`
+- `src/main/assets/ecapa/{ecapa_tdnn.onnx, fbank_filterbank.bin}`
+- `src/main/assets/selftest/{sample.wav, mixture.wav, isolated.wav, target_absent_in.wav}`
+
+Then open `android/` in Android Studio (JDK 21, Gradle 9.1+, Android SDK 35), or run with Gradle 9.x:
+```powershell
+gradle testDebugUnitTest assembleDebug                  # arm64-v8a phone APK
+gradle -PincludeX86_64=true assembleDebug               # arm64-v8a + x86_64 emulator APK
+```
+
+---
+
 ## Repository Contents
-- [`pitch/IQOO_SUBMISSION.md`](pitch/IQOO_SUBMISSION.md) — Ready-to-paste iQOO portal submission text
-- [`pitch/MuteIRL_iQOO_Submission.pptx`](pitch/MuteIRL_iQOO_Submission.pptx) — Editable pitch deck with benchmark charts
+- [`android/`](android/) — Native Kotlin + C++ Oboe + `sherpa-onnx` + ECAPA + CameraX/ML Kit Round 2 Android app
+- [`pitch/MuteIRL_iQOO_Submission.pptx`](pitch/MuteIRL_iQOO_Submission.pptx) — Updated 8-slide Round 2 pitch deck with screenshots & benchmarks
+- [`submission/TEAM_VIDEO_SCRIPT.md`](submission/TEAM_VIDEO_SCRIPT.md) — 90-second Round 2 team video script
+- [`submission/emulator_benchmark.txt`](submission/emulator_benchmark.txt) — Raw Android 16 emulator `Phone Lab` benchmark log
+- [`submission/generate_demo_video.py`](submission/generate_demo_video.py) — Script that renders the real-audio Round 2 demo video
+- [`pitch/IQOO_SUBMISSION.md`](pitch/IQOO_SUBMISSION.md) — Portal submission text
 - [`pitch/ROUND1_DRAFT.md`](pitch/ROUND1_DRAFT.md) — Earlier Round 1 draft and technical appendix
 - [`feasibility/`](feasibility/) — Feasibility evaluation scripts, JSON benchmark outputs, and golden vector manifests

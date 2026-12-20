@@ -16,6 +16,7 @@ class EcapaGuard(ecapaOnnx: File, fbankBin: File) : AutoCloseable {
     private val inputName: String
     private val filterbank: FloatArray
 
+    private val lock = Any()
     private val recentScores = ArrayDeque<Float>(5)
     private var refEmbedding: FloatArray? = null
     private var muted = false
@@ -36,16 +37,41 @@ class EcapaGuard(ecapaOnnx: File, fbankBin: File) : AutoCloseable {
     }
 
     fun setThresholds(mute: Float, unmute: Float) {
-        muteThreshold = mute
-        unmuteThreshold = unmute
+        synchronized(lock) {
+            muteThreshold = mute
+            unmuteThreshold = unmute
+        }
     }
 
     fun setReferenceFromAudio(audio16k: FloatArray): FloatArray {
         val emb = embed(audio16k)
-        refEmbedding = emb
-        recentScores.clear()
-        muted = false
+        synchronized(lock) {
+            refEmbedding = emb
+            recentScores.clear()
+            muted = false
+        }
         return emb
+    }
+
+    fun restoreReferenceEmbedding(embedding: FloatArray) {
+        synchronized(lock) {
+            refEmbedding = embedding.copyOf()
+            recentScores.clear()
+            muted = false
+        }
+    }
+
+    fun snapshotReferenceEmbedding(): FloatArray? {
+        synchronized(lock) {
+            return refEmbedding?.copyOf()
+        }
+    }
+
+    fun resetState() {
+        synchronized(lock) {
+            recentScores.clear()
+            muted = false
+        }
     }
 
     fun embed(audio16k: FloatArray): FloatArray {
@@ -75,31 +101,36 @@ class EcapaGuard(ecapaOnnx: File, fbankBin: File) : AutoCloseable {
     )
 
     fun evaluateWindow(window16k: FloatArray): GuardUpdate {
-        val ref = refEmbedding ?: return GuardUpdate(false, null, null, false, 0f)
+        val ref = synchronized(lock) { refEmbedding }
+            ?: return GuardUpdate(false, null, null, false, 0f)
         val rms = computeRms(window16k)
         // Energy speech gate: skip pauses so silence doesn't false-mute
         if (rms < 0.008f) {
-            return GuardUpdate(false, null, currentMedian(), muted, rms)
+            return synchronized(lock) {
+                GuardUpdate(false, null, currentMedian(), muted, rms)
+            }
         }
 
         val cur = embed(window16k)
         val cos = dot(cur, ref)
-        if (recentScores.size >= 3) recentScores.removeFirst()
-        recentScores.addLast(cos)
+        return synchronized(lock) {
+            if (recentScores.size >= 3) recentScores.removeFirst()
+            recentScores.addLast(cos)
 
-        val med = currentMedian() ?: cos
-        if (recentScores.size >= 2) {
-            if (!muted && med < muteThreshold) {
-                muted = true
-            } else if (muted && med >= unmuteThreshold) {
-                muted = false
+            val med = currentMedian() ?: cos
+            if (recentScores.size >= 2) {
+                if (!muted && med < muteThreshold) {
+                    muted = true
+                } else if (muted && med >= unmuteThreshold) {
+                    muted = false
+                }
             }
+            GuardUpdate(true, cos, med, muted, rms)
         }
-        return GuardUpdate(true, cos, med, muted, rms)
     }
 
     fun cosineSimilarity(audio16k: FloatArray): Float {
-        val ref = refEmbedding ?: return 0f
+        val ref = synchronized(lock) { refEmbedding } ?: return 0f
         return dot(embed(audio16k), ref)
     }
 

@@ -13,8 +13,10 @@ android {
         versionCode = 1
         versionName = "0.2.0-round2"
 
+        val includeX86_64 = (project.findProperty("includeX86_64") as String?)?.toBoolean() == true
+
         ndk {
-            abiFilters += listOf("arm64-v8a")
+            abiFilters += if (includeX86_64) listOf("arm64-v8a", "x86_64") else listOf("arm64-v8a")
         }
 
         externalNativeBuild {
@@ -58,7 +60,12 @@ android {
     packaging {
         jniLibs {
             pickFirsts += listOf("**/libc++_shared.so")
-            excludes += listOf("lib/x86/**", "lib/x86_64/**", "lib/armeabi-v7a/**")
+            val includeX86_64 = (project.findProperty("includeX86_64") as String?)?.toBoolean() == true
+            excludes += if (includeX86_64) {
+                listOf("lib/x86/**", "lib/armeabi-v7a/**")
+            } else {
+                listOf("lib/x86/**", "lib/x86_64/**", "lib/armeabi-v7a/**")
+            }
         }
     }
 }

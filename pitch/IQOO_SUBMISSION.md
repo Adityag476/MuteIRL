@@ -34,8 +34,8 @@ Active noise-cancelling (ANC) headphones block steady noise like traffic or fans
 - **Sensors:** Requires no extra wearable sensors or custom earbuds—once enrolled, isolation is purely acoustic, so phone orientation on a table does not break the lock.
 - **On-Device AI (100% Local, Zero Cloud):**
   - **Vision Lip Gating:** Filters enrollment audio to moments when only the tapped face's lips are moving, preventing wrong-speaker locks.
-  - **Target Speaker Extraction (`VoxLock` int8, ~74 MiB / 27M params via `sherpa-onnx`):** Streaming neural extractor processing 40 ms audio chunks locally (targeting Android CPU & Snapdragon NPU).
-  - **Identity Guard (`ECAPA-TDNN` ONNX):** Continuously verifies that extracted audio still matches the locked voiceprint (~2.5 s smoothed window) and fades out if the target stops talking and another voice leaks through.
+  - **Target Speaker Extraction (`VoxLock` int8, ~74 MiB / 27M params via `sherpa-onnx`):** Streaming neural extractor processing 40 ms audio chunks locally on CPU (`provider = "cpu"`; Snapdragon QNN/NNAPI NPU benchmarking planned next).
+  - **Identity Guard (`ECAPA-TDNN` ONNX):** Continuously verifies that extracted audio still matches the locked voiceprint (1.5 s window, 0.5 s hop, 3-window median hysteresis `0.21` / `0.26`) and fades out if the target stops talking and another voice leaks through.
 
 ---
 
@@ -44,6 +44,10 @@ Active noise-cancelling (ANC) headphones block steady noise like traffic or fans
 - **8/8 correct speaker locks** even with background talk in the enrollment sample (+5 dB and +10 dB SNR); identified the failure boundary at 0 dB (6/8) and designed lip-gated enrollment to stay above it.
 - **Turn-taking & leak control:** Interferer muted by **−47.41 dB** median after overlap (8/8) and **−47.25 dB** in clean turn-taking (6/8); offline ECAPA guard achieved **0.0% false mutes** and caught 91.8% of wrong-voice windows (~2.5 s window).
 - **Android runtime parity & speed:** `sherpa-onnx` matches the reference Python package at **+45.73 to +52.59 dB** SI-SDR (+55.5 dB vs golden reference). Laptop CPU baseline runs 40 ms chunks at **20.37 ms** p50 (**0.51× real-time**); estimated pipeline latency is **~84 ms + device audio round-trip**.
+
+## Verified Android Prototype Status (Round 2)
+- **Built APK (`MuteIRL-round2-arm64.apk`):** Complete Kotlin + C++ Oboe + `sherpa-onnx` + ECAPA-TDNN + CameraX/ML Kit app with offline bundled models and `4/4` passing JVM unit tests.
+- **Android 16 Verification (`Medium_Phone_API_36.1` emulator):** Oboe AAudio 48 kHz (`ovf=0`, `und=0`, ~36 ms burst I/O); VoxLock golden parity **53.18 / 53.64 / 53.08 dB** (1T/2T/4T, PASS ≥ 30 dB); ECAPA Guard C++ Fbank80 + ONNX **`cos(target) = 0.685` vs `cos(interferer) = 0.032`**. *(Emulator CPU RTF 1.28–1.65× is virtualized x86_64; physical Snapdragon phone timing & real-room tuning come next.)*
 
 ## Open-Source Components
 All Apache-2.0 licensed: **VoxLock** (`arbazsiddiqui/voxlock`), **ECAPA-TDNN ONNX** (`penta2himajin/ecapa-tdnn-onnx`), **sherpa-onnx** (`k2-fsa/sherpa-onnx`), and **Oboe**.

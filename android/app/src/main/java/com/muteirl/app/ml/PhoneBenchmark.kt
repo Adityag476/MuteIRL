@@ -32,6 +32,7 @@ object PhoneBenchmark {
         val sb = StringBuilder()
         sb.appendLine("=== MuteIRL Phone Benchmark ===")
         sb.appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL} (${Build.HARDWARE} / $soc)")
+        sb.appendLine("ABI: ${Build.SUPPORTED_ABIS.joinToString(",")} | Provider: cpu")
         sb.appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
         sb.appendLine("Audio: ${NativeAudioBridge.nativeGetTelemetry()}")
         sb.appendLine()

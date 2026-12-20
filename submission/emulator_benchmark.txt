@@ -1,0 +1,31 @@
+=== MuteIRL Phone Benchmark (Android 16 Emulator, WindowInsets-fixed build) ===
+Device: Google sdk_gphone64_x86_64 (ranchu / ranchu)
+ABI: x86_64,arm64-v8a | Provider: cpu
+Android: 16 (API 36)
+Audio: Oboe AAudio/AAudio | In 48000Hz (768 fr) | Out 48000Hz (960 fr) | Burst IO ~36.0 ms | ovf=0 und=0
+
+[VoxLock int8 | 1T | 40 ms]
+  enroll: 2029.1 ms
+  p50: 51.03 ms (RTF 1.276) | p95: 105.66 ms (RTF 2.641)
+  golden parity SI-SDR: 53.18 dB (pass >= 30 dB: PASS)
+  est mouth-to-ear: 171.0 ms (24 alg + 40 chunk + 51.0 CPU + 56.0 Oboe)
+
+[VoxLock int8 | 2T | 40 ms]
+  enroll: 1579.9 ms
+  p50: 65.59 ms (RTF 1.640) | p95: 242.42 ms (RTF 6.060)
+  golden parity SI-SDR: 53.64 dB (pass >= 30 dB: PASS)
+  est mouth-to-ear: 185.6 ms (24 alg + 40 chunk + 65.6 CPU + 56.0 Oboe)
+
+[VoxLock int8 | 4T | 40 ms]
+  enroll: 1153.4 ms
+  p50: 66.06 ms (RTF 1.652) | p95: 221.14 ms (RTF 5.529)
+  golden parity SI-SDR: 53.08 dB (pass >= 30 dB: PASS)
+  est mouth-to-ear: 186.1 ms (24 alg + 40 chunk + 66.1 CPU + 56.0 Oboe)
+
+[ECAPA-TDNN Identity Guard]
+  1.5 s window time: 452.3 ms
+  cos(target FM1 output): 0.685 | cos(interferer): 0.032
+
+Note: Earlier unclipped run measured ECAPA 1.5 s window at 109.9 ms (emulator host CPU variance).
+Run on Medium_Phone_API_36.1 x86_64 emulator (virtualized CPU, NOT a physical Snapdragon phone).
+Physical phone ARM64 latency and real-room Oboe burst latency still require on-device Phone Lab verification.

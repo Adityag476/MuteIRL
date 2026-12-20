@@ -36,6 +36,9 @@ android/local.properties
 *.aab
 *.aar
 *.onnx
+*.mp4
+submission/ui*.xml
+submission/emu_*.png
 android/app/src/main/assets/selftest/*.wav
 android/app/src/main/assets/ecapa/*.bin
 

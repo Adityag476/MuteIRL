@@ -20,6 +20,8 @@ import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.face.FaceDetection
@@ -52,6 +54,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private var phase = Phase.LOOK
     private var showingLab = false
+    private var benchInterruptedListen = false
+    private var activityStarted = false
 
     private var installedPaths: ModelInstaller.InstalledPaths? = null
     private var voxLockEngine: VoxLockEngine? = null
@@ -81,6 +85,7 @@ class MainActivity : AppCompatActivity() {
     private val guardRing = FloatArray(24_000)
     private var guardRingPos = 0
     private var guardSampleCounter = 0
+    private var guardFilledSamples = 0
 
     // A/B recording buffers (6s = 96,000 samples @ 16k)
     @Volatile private var abRecording = false
@@ -105,6 +110,12 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
 
         val opts = FaceDetectorOptions.Builder()
             .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
@@ -183,6 +194,9 @@ class MainActivity : AppCompatActivity() {
             if (!isChecked) {
                 NativeAudioBridge.nativeSetGuardMuted(false)
                 binding.tvGuardStatus.text = "Guard: OFF (always passing VoxLock output)"
+            } else {
+                ecapaGuard?.resetState()
+                binding.tvGuardStatus.text = "Guard: Listening for 1.5 s speech window..."
             }
         }
 
@@ -201,6 +215,8 @@ class MainActivity : AppCompatActivity() {
         binding.btnPlayIso.setOnClickListener { abIsoClip?.let { play16kClip(it) } }
 
         binding.btnUnlock.setOnClickListener {
+            abRecording = false
+            binding.btnAbRecord.isEnabled = true
             stopAudioSession()
             voxLockEngine?.releaseLock()
             enrollSamples = null
@@ -214,13 +230,15 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, "Models still loading...", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            showingLab = !showingLab
-            updatePanelVisibility()
+            if (!showingLab) {
+                openLab()
+            } else {
+                closeLab()
+            }
         }
 
         binding.btnCloseLab.setOnClickListener {
-            showingLab = false
-            updatePanelVisibility()
+            closeLab()
         }
 
         binding.btnRunBench.setOnClickListener {
@@ -234,20 +252,51 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun openLab() {
+        if (phase == Phase.LOCKING) {
+            stopAudioSession()
+            enterPhase(Phase.LOOK)
+        }
+        showingLab = true
+        updatePanelVisibility()
+    }
+
+    private fun closeLab() {
+        showingLab = false
+        updatePanelVisibility()
+        if (benchInterruptedListen) {
+            benchInterruptedListen = false
+            if (phase == Phase.LISTEN) {
+                startListenPipeline()
+            }
+        }
+    }
+
     private fun initModelsInBackground() {
         lifecycleScope.launch(Dispatchers.IO) {
-            val paths = ModelInstaller.ensureInstalled(applicationContext) { msg ->
-                launch(Dispatchers.Main) { binding.tvSubtitle.text = msg }
-            }
-            installedPaths = paths
-            val guard = EcapaGuard(paths.ecapaOnnx, paths.fbankBin)
-            val vox = VoxLockEngine(paths.enrollOnnx, paths.chunkInt8Onnx, cacheDir)
-            ecapaGuard = guard
-            voxLockEngine = vox
-            modelsReady.set(true)
-            withContext(Dispatchers.Main) {
-                binding.tvSubtitle.text = "On-device AI ready (VoxLock int8 + ECAPA)"
-                refreshRoutingBanner()
+            try {
+                val paths = ModelInstaller.ensureInstalled(applicationContext) { msg ->
+                    launch(Dispatchers.Main) { binding.tvSubtitle.text = msg }
+                }
+                installedPaths = paths
+                val guard = EcapaGuard(paths.ecapaOnnx, paths.fbankBin)
+                val vox = VoxLockEngine(paths.enrollOnnx, paths.chunkInt8Onnx, cacheDir)
+                ecapaGuard = guard
+                voxLockEngine = vox
+                modelsReady.set(true)
+                withContext(Dispatchers.Main) {
+                    binding.tvSubtitle.text = "On-device AI ready (VoxLock int8 + ECAPA, CPU)"
+                    refreshRoutingBanner()
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    binding.tvSubtitle.text = "Model init failed: ${e.message}"
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Failed to load on-device models: ${e.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             }
         }
     }
@@ -421,13 +470,21 @@ class MainActivity : AppCompatActivity() {
         binding.tvSubtitle.text = "Enrolling speaker & building guard voiceprint..."
 
         lifecycleScope.launch(Dispatchers.IO) {
-            val enrollMs = voxLockEngine?.lockSpeaker(clip, numThreads = 2) ?: 0L
-            ecapaGuard?.setReferenceFromAudio(clip)
-            withContext(Dispatchers.Main) {
-                binding.btnConfirmLock.isEnabled = true
-                binding.tvSubtitle.text = "Locked in ${enrollMs} ms (sample deleted from disk)"
-                enterPhase(Phase.LISTEN)
-                startListenPipeline()
+            try {
+                val enrollMs = voxLockEngine?.lockSpeaker(clip, numThreads = 2) ?: 0L
+                ecapaGuard?.setReferenceFromAudio(clip)
+                withContext(Dispatchers.Main) {
+                    binding.btnConfirmLock.isEnabled = true
+                    binding.tvSubtitle.text = "Locked in ${enrollMs} ms (sample deleted from disk)"
+                    enterPhase(Phase.LISTEN)
+                    startListenPipeline()
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    binding.btnConfirmLock.isEnabled = true
+                    binding.tvSubtitle.text = "Enrollment failed: ${e.message}"
+                    Toast.makeText(this@MainActivity, "Enrollment failed: ${e.message}", Toast.LENGTH_LONG).show()
+                }
             }
         }
     }
@@ -453,8 +510,12 @@ class MainActivity : AppCompatActivity() {
         NativeAudioBridge.nativeSetGuardMuted(false)
         updateFocusBypassButton()
 
+        abRecording = false
+        binding.btnAbRecord.isEnabled = true
         guardRingPos = 0
         guardSampleCounter = 0
+        guardFilledSamples = 0
+        ecapaGuard?.resetState()
 
         val chunkBuf = FloatArray(640) // 40 ms @ 16 kHz
         audioWorkerJob = lifecycleScope.launch(Dispatchers.IO) {
@@ -469,23 +530,29 @@ class MainActivity : AppCompatActivity() {
 
                 val inChunk = if (got == 640) chunkBuf else chunkBuf.copyOf(got)
                 val t0 = System.nanoTime()
-                val outChunk = voxLockEngine?.processChunk(inChunk) ?: inChunk
+                val outChunk = try {
+                    voxLockEngine?.processChunk(inChunk) ?: inChunk
+                } catch (e: Exception) {
+                    withContext(Dispatchers.Main) {
+                        binding.tvSubtitle.text = "Stream error: ${e.message}"
+                    }
+                    inChunk
+                }
                 latestChunkMs = (System.nanoTime() - t0) / 1e6
 
                 NativeAudioBridge.nativeWriteProcessed16k(outChunk, outChunk.size)
 
-                // Feed A/B recorder if active
+                // Feed A/B recorder if active (record raw and isolated streams independently so push-0 holdback does not drop raw samples)
                 if (abRecording) {
                     var done = false
                     synchronized(abRawBuf) {
-                        val n = min(inChunk.size, outChunk.size)
-                        for (i in 0 until n) {
-                            if (abRawBuf.size < 96_000) {
-                                abRawBuf.add(inChunk[i])
-                                abIsoBuf.add(outChunk[i])
-                            }
+                        for (s in inChunk) {
+                            if (abRawBuf.size < 96_000) abRawBuf.add(s)
                         }
-                        if (abRawBuf.size >= 96_000) {
+                        for (s in outChunk) {
+                            if (abIsoBuf.size < 96_000) abIsoBuf.add(s)
+                        }
+                        if (abRawBuf.size >= 96_000 && abIsoBuf.size >= 96_000) {
                             abRawClip = abRawBuf.toFloatArray()
                             abIsoClip = abIsoBuf.toFloatArray()
                             abRecording = false
@@ -507,10 +574,13 @@ class MainActivity : AppCompatActivity() {
                     guardRing[guardRingPos] = s
                     guardRingPos = (guardRingPos + 1) % guardRing.size
                     guardSampleCounter++
+                    if (guardFilledSamples < guardRing.size) {
+                        guardFilledSamples++
+                    }
                 }
 
-                // Evaluate ECAPA every 0.5s (8,000 samples) after at least 1.5s buffered
-                if (guardEnabled && guardSampleCounter >= 8_000) {
+                // Evaluate ECAPA every 0.5s (8,000 samples) only after a full 1.5s window is buffered
+                if (guardEnabled && guardFilledSamples >= guardRing.size && guardSampleCounter >= 8_000) {
                     guardSampleCounter = 0
                     val win = FloatArray(guardRing.size)
                     val p = guardRingPos
@@ -518,7 +588,11 @@ class MainActivity : AppCompatActivity() {
                     System.arraycopy(guardRing, p, win, 0, tailLen)
                     System.arraycopy(guardRing, 0, win, tailLen, p)
 
-                    val upd = ecapaGuard?.evaluateWindow(win)
+                    val upd = try {
+                        ecapaGuard?.evaluateWindow(win)
+                    } catch (_: Exception) {
+                        null
+                    }
                     if (upd != null) {
                         NativeAudioBridge.nativeSetGuardMuted(upd.muted)
                         withContext(Dispatchers.Main) {
@@ -655,6 +729,10 @@ class MainActivity : AppCompatActivity() {
         val paths = installedPaths ?: return
         val guard = ecapaGuard ?: return
 
+        if (phase == Phase.LISTEN) {
+            benchInterruptedListen = true
+        }
+        val savedEmbedding = guard.snapshotReferenceEmbedding()
         stopAudioSession()
         binding.btnRunBench.isEnabled = false
         binding.tvBenchOutput.text = "Running on-phone benchmark (please wait ~15s)..."
@@ -667,14 +745,38 @@ class MainActivity : AppCompatActivity() {
                 PhoneBenchmark.runFullBenchmark(paths, guard) { status ->
                     launch(Dispatchers.Main) { binding.tvBenchOutput.text = status }
                 }
+            } catch (e: Exception) {
+                "Benchmark error: ${e.message}"
             } finally {
                 if (oboeOk) NativeAudioBridge.nativeStop()
+                if (savedEmbedding != null) {
+                    guard.restoreReferenceEmbedding(savedEmbedding)
+                }
             }
 
             withContext(Dispatchers.Main) {
                 binding.tvBenchOutput.text = report
                 binding.btnRunBench.isEnabled = true
             }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (activityStarted && phase == Phase.LISTEN && !showingLab && modelsReady.get()) {
+            startListenPipeline()
+        }
+        activityStarted = true
+    }
+
+    override fun onStop() {
+        super.onStop()
+        previewPlayerJob?.cancel()
+        if (phase == Phase.LOCKING) {
+            stopAudioSession()
+            enterPhase(Phase.LOOK)
+        } else if (phase == Phase.LISTEN) {
+            stopAudioSession()
         }
     }
 
