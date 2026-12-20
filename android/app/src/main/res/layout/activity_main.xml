@@ -36,9 +36,11 @@
                 android:id="@+id/tvSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="Initializing on-device models..."
                 android:textColor="@color/teal_primary"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
@@ -463,6 +465,59 @@
                                 android:layout_weight="1"
                                 android:enabled="false"
                                 android:text="Play Isolated" />
+                        </LinearLayout>
+
+                        <!-- 6 s A/B Interactive Timeline -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:orientation="vertical">
+
+                            <SeekBar
+                                android:id="@+id/seekAbTimeline"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:enabled="false"
+                                android:max="6000"
+                                android:progress="0"
+                                android:progressTint="@color/teal_primary"
+                                android:thumbTint="@color/teal_primary" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="6dp">
+
+                                <TextView
+                                    android:id="@+id/tvAbTimeCur"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:text="0.0 s"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="11sp" />
+
+                                <TextView
+                                    android:id="@+id/tvAbTimeLabel"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:gravity="center"
+                                    android:text="Timeline ready"
+                                    android:textColor="@color/text_muted"
+                                    android:textSize="11sp" />
+
+                                <TextView
+                                    android:id="@+id/tvAbTimeTotal"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:text="6.0 s"
+                                    android:textColor="@color/text_muted"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>

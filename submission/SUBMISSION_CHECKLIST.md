@@ -10,7 +10,7 @@
 
 | # | Required Field | Local Asset Ready | Action for Team Lead |
 |---|---|---|---|
-| 1 | **Prototype (APK link)** | `submission/MuteIRL-round2-arm64.apk` (228.6 MB / 218 MiB, SHA-256: `73132DD2661CB3911C115A30365E5FC3E4562608F357AE6F93646A442A7218B5`) | Upload to Google Drive (or GitHub Release asset) → set **"Anyone with the link can view"** → paste link. |
+| 1 | **Prototype (APK link)** | `submission/MuteIRL-round2-arm64.apk` (228.6 MB / 218 MiB, SHA-256: `BFD9EB0FB25BC87113DBB424C76F5ECDE1B854CD574AC33352B37D52C1B21FD9`) | Upload to GitHub Releases or Google Drive → set **"Anyone with the link can view"** → paste link. |
 | 2 | **Demo video of it working** | `submission/MuteIRL_Round2_Demo.mp4` (~85–90 s, 1080p, H.264/AAC) | Upload to YouTube (Unlisted) or Google Drive → set **"Anyone with the link can view"** → paste link. *(Optional bonus: if you have a phone + wired earphones handy, also record a quick 30 s phone screen-clip!)* |
 | 3 | **60–120 s team video** | Script ready: `submission/TEAM_VIDEO_SCRIPT.md` (~90 s) | **Record on phone (60–120 s)** following the script → upload to YouTube (Unlisted) or Google Drive → set **"Anyone with the link can view"** → paste link. |
 | 4 | **Code repository** | `https://github.com/Adityag476/MuteIRL` | Pushed with Round 2 fixes, updated README, unit tests, pitch deck, and benchmark logs. Verify repo visibility is **Public** in GitHub settings. |

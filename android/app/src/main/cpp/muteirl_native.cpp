@@ -101,6 +101,8 @@ public:
         upsamplePrev_ = 0.0f;
         captureOverflow_.store(0, std::memory_order_relaxed);
         playbackUnderrun_.store(0, std::memory_order_relaxed);
+        inRms_.store(0.0f, std::memory_order_relaxed);
+        outRms_.store(0.0f, std::memory_order_relaxed);
         currentGain_ = 0.0f;
         currentBypassMix_ = bypassMode_.load() ? 1.0f : 0.0f;
 
@@ -120,6 +122,11 @@ public:
         }
 
         oboe::Result resIn = inBuilder.openStream(inputStream_);
+        if (resIn != oboe::Result::OK && inputDeviceId > 0) {
+            LOGE("Input open failed on deviceId=%d (%s); retrying default input", inputDeviceId, oboe::convertToText(resIn));
+            inBuilder.setDeviceId(oboe::kUnspecified);
+            resIn = inBuilder.openStream(inputStream_);
+        }
         if (resIn != oboe::Result::OK) {
             LOGE("Failed to open Oboe input stream: %s", oboe::convertToText(resIn));
             return false;
@@ -142,6 +149,11 @@ public:
         }
 
         oboe::Result resOut = outBuilder.openStream(outputStream_);
+        if (resOut != oboe::Result::OK && outputDeviceId > 0) {
+            LOGE("Output open failed on deviceId=%d (%s); retrying default output", outputDeviceId, oboe::convertToText(resOut));
+            outBuilder.setDeviceId(oboe::kUnspecified);
+            resOut = outBuilder.openStream(outputStream_);
+        }
         if (resOut != oboe::Result::OK) {
             LOGE("Failed to open Oboe output stream: %s", oboe::convertToText(resOut));
             inputStream_->close();
@@ -149,10 +161,10 @@ public:
             return false;
         }
 
-        // Set low buffer size (2 bursts) on output for minimal latency without glitching
+        // Set low buffer size (4 bursts = ~8 ms on 96-frame devices) on output for clean USB-C playback
         const int32_t burst = outputStream_->getFramesPerBurst();
         if (burst > 0) {
-            outputStream_->setBufferSizeInFrames(burst * 2);
+            outputStream_->setBufferSizeInFrames(burst * 4);
         }
 
         if (inputStream_->requestStart() != oboe::Result::OK ||
@@ -192,23 +204,38 @@ public:
         auto* buf = static_cast<float*>(audioData);
 
         if (stream == inputStream_.get()) {
+            double sq = 0.0;
+            for (int32_t i = 0; i < numFrames; ++i) {
+                const float s = buf[i];
+                sq += static_cast<double>(s) * s;
+            }
+            const float rms = numFrames > 0 ? static_cast<float>(std::sqrt(sq / numFrames)) : 0.0f;
+            inRms_.store(rms, std::memory_order_relaxed);
+
             const size_t wrote = captureRing_.write(buf, static_cast<size_t>(numFrames));
             if (wrote < static_cast<size_t>(numFrames)) {
                 captureOverflow_.fetch_add(1, std::memory_order_relaxed);
             }
-            // Also keep recent bypass buffer capped around ~80ms so bypass stays low-latency
-            while (bypassRing_.availableRead() > 4800) {
-                float dump[480];
-                bypassRing_.read(dump, 480);
-            }
+            // Strict SPSC: producer only writes here; consumer trims latency in output callback.
             bypassRing_.write(buf, static_cast<size_t>(numFrames));
             return oboe::DataCallbackResult::Continue;
         }
 
         if (stream == outputStream_.get()) {
+            // Strict SPSC consumer-side latency caps
+            while (bypassRing_.availableRead() > 4800) {
+                float dump[480];
+                bypassRing_.read(dump, 480);
+            }
+            while (processedRing_.availableRead() > 9600) {
+                float dump[480];
+                processedRing_.read(dump, 480);
+            }
+
             const bool monitor = monitorEnabled_.load(std::memory_order_relaxed);
             if (!monitor) {
                 std::memset(buf, 0, sizeof(float) * static_cast<size_t>(numFrames));
+                outRms_.store(0.0f, std::memory_order_relaxed);
                 // Drain processed ring so it stays fresh
                 float drain[1024];
                 while (processedRing_.availableRead() > 0) {
@@ -241,14 +268,18 @@ public:
             }
 
             constexpr float kSlew = 1.0f / 960.0f; // ~20ms slew @ 48kHz
+            double outSq = 0.0;
             for (size_t i = 0; i < n; ++i) {
                 currentGain_ += (targetGain - currentGain_) * kSlew;
                 currentBypassMix_ += (targetBypassMix - currentBypassMix_) * kSlew;
                 const float dry = bypScratch[i] * outputGain_.load(std::memory_order_relaxed);
                 const float wet = procScratch[i] * currentGain_;
                 const float mixed = dry * currentBypassMix_ + wet * (1.0f - currentBypassMix_);
-                buf[i] = std::max(-0.99f, std::min(0.99f, mixed));
+                const float clipped = std::max(-0.99f, std::min(0.99f, mixed));
+                buf[i] = clipped;
+                outSq += static_cast<double>(clipped) * clipped;
             }
+            outRms_.store(n > 0 ? static_cast<float>(std::sqrt(outSq / n)) : 0.0f, std::memory_order_relaxed);
             return oboe::DataCallbackResult::Continue;
         }
 
@@ -306,11 +337,7 @@ public:
             prev = cur;
         }
         upsamplePrev_ = prev;
-        // Keep max latency bounded (~160 ms)
-        while (processedRing_.availableRead() > 7680) {
-            float dump[480];
-            processedRing_.read(dump, 480);
-        }
+        // Strict SPSC: consumer trims excess latency in output callback.
         processedRing_.write(out48.data(), out48.size());
     }
 
@@ -339,12 +366,14 @@ public:
         const int outBurst = outputStream_->getFramesPerBurst();
         const float ioMs = (inBurst + outBurst) * 1000.0f / static_cast<float>(outSr);
         snprintf(buf, sizeof(buf),
-                 "Oboe %s/%s | In %dHz (%d fr) | Out %dHz (%d fr) | Burst IO ~%.1f ms | ovf=%zu und=%zu",
+                 "Oboe %s/%s | In %dHz (%d fr) | Out %dHz (%d fr) | Burst IO ~%.1f ms | ovf=%zu und=%zu | inRms=%.3f outRms=%.3f",
                  oboe::convertToText(inputStream_->getAudioApi()),
                  oboe::convertToText(outputStream_->getAudioApi()),
                  inSr, inBurst, outSr, outBurst, ioMs,
                  captureOverflow_.load(std::memory_order_relaxed),
-                 playbackUnderrun_.load(std::memory_order_relaxed));
+                 playbackUnderrun_.load(std::memory_order_relaxed),
+                 inRms_.load(std::memory_order_relaxed),
+                 outRms_.load(std::memory_order_relaxed));
         return std::string(buf);
     }
 
@@ -379,6 +408,8 @@ private:
 
     std::atomic<size_t> captureOverflow_{0};
     std::atomic<size_t> playbackUnderrun_{0};
+    std::atomic<float> inRms_{0.0f};
+    std::atomic<float> outRms_{0.0f};
 };
 
 // Precomputed SpeechBrain Fbank(n_mels=80) tables (n_fft=400, hop=160, center=True, n_stft=201)

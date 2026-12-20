@@ -10,6 +10,7 @@ import android.media.AudioFormat
 import android.media.AudioTrack
 import android.os.Bundle
 import android.view.View
+import android.widget.SeekBar
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
@@ -93,6 +94,11 @@ class MainActivity : AppCompatActivity() {
     private val abIsoBuf = ArrayList<Float>(96_000)
     private var abRawClip: FloatArray? = null
     private var abIsoClip: FloatArray? = null
+    private var abActiveClip: FloatArray? = null
+    private var abActiveLabel: String = ""
+    private var isScrubbingAb = false
+    private val guardBusy = AtomicBoolean(false)
+    private var guardJob: Job? = null
 
     @Volatile private var latestChunkMs = 0.0
 
@@ -202,21 +208,62 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnAbRecord.setOnClickListener {
             if (abRecording) return@setOnClickListener
+            previewPlayerJob?.cancel()
             synchronized(abRawBuf) {
                 abRawBuf.clear()
                 abIsoBuf.clear()
             }
             abRecording = true
             binding.btnAbRecord.isEnabled = false
+            binding.btnPlayRaw.isEnabled = false
+            binding.btnPlayIso.isEnabled = false
+            binding.seekAbTimeline.isEnabled = false
+            binding.seekAbTimeline.max = 6000
+            binding.seekAbTimeline.progress = 0
+            binding.tvAbTimeCur.text = "0.0 s"
+            binding.tvAbTimeTotal.text = "6.0 s"
+            binding.tvAbTimeLabel.text = "Recording..."
             binding.tvAbStatus.text = "Recording 6s A/B clip..."
         }
 
-        binding.btnPlayRaw.setOnClickListener { abRawClip?.let { play16kClip(it) } }
-        binding.btnPlayIso.setOnClickListener { abIsoClip?.let { play16kClip(it) } }
+        binding.btnPlayRaw.setOnClickListener {
+            abRawClip?.let { playAbClip(it, "Playing: Raw Mix") }
+        }
+        binding.btnPlayIso.setOnClickListener {
+            abIsoClip?.let { playAbClip(it, "Playing: Isolated") }
+        }
+
+        binding.seekAbTimeline.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (fromUser) {
+                    binding.tvAbTimeCur.text = "%.1f s".format(progress / 1000.0)
+                }
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {
+                isScrubbingAb = true
+            }
+
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                isScrubbingAb = false
+                val targetMs = seekBar?.progress ?: 0
+                val clip = abActiveClip
+                if (clip != null) {
+                    val startSample = ((targetMs.toLong() * 16_000L) / 1000L).toInt().coerceIn(0, clip.size - 1)
+                    playAbClip(clip, abActiveLabel.ifEmpty { "Playing clip" }, startSample)
+                }
+            }
+        })
 
         binding.btnUnlock.setOnClickListener {
             abRecording = false
+            previewPlayerJob?.cancel()
+            abActiveClip = null
             binding.btnAbRecord.isEnabled = true
+            binding.seekAbTimeline.isEnabled = false
+            binding.seekAbTimeline.progress = 0
+            binding.tvAbTimeCur.text = "0.0 s"
+            binding.tvAbTimeLabel.text = "Timeline ready"
             stopAudioSession()
             voxLockEngine?.releaseLock()
             enrollSamples = null
@@ -386,7 +433,7 @@ class MainActivity : AppCompatActivity() {
         enterPhase(Phase.LOCKING)
 
         val routing = NativeAudioBridge.detectRouting(this)
-        if (!NativeAudioBridge.nativeStart(routing.inputDeviceId, routing.outputDeviceId)) {
+        if (!NativeAudioBridge.nativeStart(routing.inputDeviceId, 0)) {
             Toast.makeText(this, "Failed to start Oboe audio", Toast.LENGTH_LONG).show()
             enterPhase(Phase.LOOK)
             return
@@ -496,7 +543,8 @@ class MainActivity : AppCompatActivity() {
 
         stopAudioSession()
         val routing = refreshRoutingBanner()
-        if (!NativeAudioBridge.nativeStart(routing.inputDeviceId, routing.outputDeviceId)) {
+        // Keep built-in room mic pinned, but pass 0 for outputDeviceId so AAudio follows active wired/USB-C earphone route cleanly.
+        if (!NativeAudioBridge.nativeStart(routing.inputDeviceId, 0)) {
             Toast.makeText(this, "Failed to start Oboe audio", Toast.LENGTH_LONG).show()
             return
         }
@@ -545,6 +593,7 @@ class MainActivity : AppCompatActivity() {
                 // Feed A/B recorder if active (record raw and isolated streams independently so push-0 holdback does not drop raw samples)
                 if (abRecording) {
                     var done = false
+                    var recSamples = 0
                     synchronized(abRawBuf) {
                         for (s in inChunk) {
                             if (abRawBuf.size < 96_000) abRawBuf.add(s)
@@ -552,6 +601,7 @@ class MainActivity : AppCompatActivity() {
                         for (s in outChunk) {
                             if (abIsoBuf.size < 96_000) abIsoBuf.add(s)
                         }
+                        recSamples = min(abRawBuf.size, abIsoBuf.size)
                         if (abRawBuf.size >= 96_000 && abIsoBuf.size >= 96_000) {
                             abRawClip = abRawBuf.toFloatArray()
                             abIsoClip = abIsoBuf.toFloatArray()
@@ -559,12 +609,25 @@ class MainActivity : AppCompatActivity() {
                             done = true
                         }
                     }
+                    val recMs = ((recSamples * 1000L) / 16_000L).toInt().coerceIn(0, 6000)
                     if (done) {
                         withContext(Dispatchers.Main) {
                             binding.btnAbRecord.isEnabled = true
                             binding.btnPlayRaw.isEnabled = true
                             binding.btnPlayIso.isEnabled = true
+                            binding.seekAbTimeline.isEnabled = true
+                            binding.seekAbTimeline.progress = 0
+                            binding.tvAbTimeCur.text = "0.0 s"
+                            binding.tvAbTimeTotal.text = "6.0 s"
+                            binding.tvAbTimeLabel.text = "Ready — tap Play Raw Mix or Play Isolated"
                             binding.tvAbStatus.text = "6 s A/B clip ready — tap Play Raw vs Play Isolated."
+                        }
+                    } else if (recSamples % 1600 < 640) {
+                        withContext(Dispatchers.Main) {
+                            if (abRecording) {
+                                binding.seekAbTimeline.progress = recMs
+                                binding.tvAbTimeCur.text = "%.1f s".format(recMs / 1000.0)
+                            }
                         }
                     }
                 }
@@ -579,34 +642,40 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
 
-                // Evaluate ECAPA every 0.5s (8,000 samples) only after a full 1.5s window is buffered
+                // Run ECAPA Guard OFF the live audio worker thread so 235 ms inference never stalls VoxLock!
                 if (guardEnabled && guardFilledSamples >= guardRing.size && guardSampleCounter >= 8_000) {
                     guardSampleCounter = 0
-                    val win = FloatArray(guardRing.size)
-                    val p = guardRingPos
-                    val tailLen = guardRing.size - p
-                    System.arraycopy(guardRing, p, win, 0, tailLen)
-                    System.arraycopy(guardRing, 0, win, tailLen, p)
+                    if (guardBusy.compareAndSet(false, true)) {
+                        val win = FloatArray(guardRing.size)
+                        val p = guardRingPos
+                        val tailLen = guardRing.size - p
+                        System.arraycopy(guardRing, p, win, 0, tailLen)
+                        System.arraycopy(guardRing, 0, win, tailLen, p)
 
-                    val upd = try {
-                        ecapaGuard?.evaluateWindow(win)
-                    } catch (_: Exception) {
-                        null
-                    }
-                    if (upd != null) {
-                        NativeAudioBridge.nativeSetGuardMuted(upd.muted)
-                        withContext(Dispatchers.Main) {
-                            binding.tvGuardStatus.text = when {
-                                !upd.speechActive -> "Guard: Silence / pause (cos med=${upd.medianCosine?.let { "%.2f".format(it) } ?: "--"})"
-                                upd.muted -> "Guard: MUTED WRONG VOICE (cos=${"%.2f".format(upd.rawCosine)}, med=${"%.2f".format(upd.medianCosine)})"
-                                else -> "Guard: LOCKED TARGET (cos=${"%.2f".format(upd.rawCosine)}, med=${"%.2f".format(upd.medianCosine)})"
+                        guardJob = lifecycleScope.launch(Dispatchers.Default) {
+                            try {
+                                val upd = ecapaGuard?.evaluateWindow(win)
+                                if (upd != null && isActive && guardEnabled) {
+                                    NativeAudioBridge.nativeSetGuardMuted(upd.muted)
+                                    withContext(Dispatchers.Main) {
+                                        binding.tvGuardStatus.text = when {
+                                            !upd.speechActive -> "Guard: Silence / pause (cos med=${upd.medianCosine?.let { "%.2f".format(it) } ?: "--"})"
+                                            upd.muted -> "Guard: MUTED WRONG VOICE (cos=${"%.2f".format(upd.rawCosine)}, med=${"%.2f".format(upd.medianCosine)})"
+                                            else -> "Guard: LOCKED TARGET (cos=${"%.2f".format(upd.rawCosine)}, med=${"%.2f".format(upd.medianCosine)})"
+                                        }
+                                        binding.tvGuardStatus.setTextColor(
+                                            ContextCompat.getColor(
+                                                this@MainActivity,
+                                                if (upd.muted) R.color.red_alert else R.color.teal_primary
+                                            )
+                                        )
+                                    }
+                                }
+                            } catch (_: Exception) {
+                                // Ignore transient guard error so live audio keeps streaming
+                            } finally {
+                                guardBusy.set(false)
                             }
-                            binding.tvGuardStatus.setTextColor(
-                                ContextCompat.getColor(
-                                    this@MainActivity,
-                                    if (upd.muted) R.color.red_alert else R.color.teal_primary
-                                )
-                            )
                         }
                     }
                 }
@@ -625,6 +694,9 @@ class MainActivity : AppCompatActivity() {
     private fun stopAudioSession() {
         audioWorkerJob?.cancel()
         audioWorkerJob = null
+        guardJob?.cancel()
+        guardJob = null
+        guardBusy.set(false)
         uiTickerJob?.cancel()
         uiTickerJob = null
         NativeAudioBridge.nativeStop()
@@ -690,6 +762,77 @@ class MainActivity : AppCompatActivity() {
             binding.tvWiredWarning.setTextColor(ContextCompat.getColor(this, R.color.amber_warn))
         }
         return r
+    }
+
+    private fun playAbClip(samples: FloatArray, label: String, startSample: Int = 0) {
+        if (samples.isEmpty()) return
+        abActiveClip = samples
+        abActiveLabel = label
+        val totalMs = ((samples.size * 1000L) / 16_000L).toInt().coerceAtLeast(1)
+        val clampedStart = startSample.coerceIn(0, samples.size - 1)
+        val startMs = ((clampedStart * 1000L) / 16_000L).toInt()
+
+        binding.seekAbTimeline.isEnabled = true
+        binding.seekAbTimeline.max = totalMs
+        binding.seekAbTimeline.progress = startMs
+        binding.tvAbTimeTotal.text = "%.1f s".format(totalMs / 1000.0)
+        binding.tvAbTimeCur.text = "%.1f s".format(startMs / 1000.0)
+        binding.tvAbTimeLabel.text = label
+
+        previewPlayerJob?.cancel()
+        previewPlayerJob = lifecycleScope.launch(Dispatchers.IO) {
+            val count = samples.size - clampedStart
+            val pcm = ShortArray(count) { i ->
+                val v = max(-1.0f, min(1.0f, samples[clampedStart + i]))
+                (v * 32767.0f).toInt().toShort()
+            }
+            val bufBytes = max(4096, pcm.size * 2)
+            val track = AudioTrack.Builder()
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build()
+                )
+                .setAudioFormat(
+                    AudioFormat.Builder()
+                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                        .setSampleRate(16000)
+                        .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                        .build()
+                )
+                .setBufferSizeInBytes(bufBytes)
+                .setTransferMode(AudioTrack.MODE_STATIC)
+                .build()
+            try {
+                track.write(pcm, 0, pcm.size)
+                track.play()
+                val remainMs = (count / 16L) + 120L
+                val tStart = System.currentTimeMillis()
+                while (isActive) {
+                    val head = runCatching { track.playbackHeadPosition }.getOrDefault(0)
+                    val curMs = (((clampedStart + head).toLong() * 1000L) / 16_000L).toInt().coerceIn(0, totalMs)
+                    if (!isScrubbingAb) {
+                        withContext(Dispatchers.Main) {
+                            binding.seekAbTimeline.progress = curMs
+                            binding.tvAbTimeCur.text = "%.1f s".format(curMs / 1000.0)
+                        }
+                    }
+                    if (head >= count || (System.currentTimeMillis() - tStart) >= remainMs) break
+                    delay(50)
+                }
+                if (isActive && !isScrubbingAb) {
+                    withContext(Dispatchers.Main) {
+                        binding.seekAbTimeline.progress = totalMs
+                        binding.tvAbTimeCur.text = "%.1f s".format(totalMs / 1000.0)
+                        binding.tvAbTimeLabel.text = "$label (done)"
+                    }
+                }
+            } finally {
+                runCatching { track.stop() }
+                runCatching { track.release() }
+            }
+        }
     }
 
     private fun play16kClip(samples: FloatArray) {
